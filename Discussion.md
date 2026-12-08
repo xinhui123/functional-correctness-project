@@ -134,6 +134,8 @@ All five passing Sol Lift L3 repairs converged on the same seven-part layout. [S
 
 #### Recursive self-improvement on the harness
 
+![Cumulative main-design successes by task and promoted suggestions across 30 RSI iterations](<C:/Users/Sheng Poh/Downloads/functional_correctness_project/research/research/Discussion/figures/rsi-main-design-successes.png>)
+
 ##### GPT-5 results through each repair stage
 
 | Task | GPT-5 setup | Initial | By repair 1 | By repair 2 | By repair 3 |
