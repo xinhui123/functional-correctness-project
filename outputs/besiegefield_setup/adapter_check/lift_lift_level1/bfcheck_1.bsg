@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Machine version="1" bsgVersion="1.3" name="bfcheck_1">
+	<Global>
+		<Position x="0.0" y="1.0" z="-1.0" />
+		<Rotation x="0" y="0" z="0" w="1" />
+	</Global>
+	<Data>
+		<StringArray key="requiredMods" />
+	<StringArray key="lua_files">LuaRoot/main.lua</StringArray><StringArray key="lua_modules_paths">LuaRoot/main.lua</StringArray><StringArray key="lua_data">-- MATRIX_BEGIN bfcheck_1
+local tick = 0
+local kH = machine.new_key_emulator("h")
+local function play()
+ tick = 0
+ print("BF_CONTROL bfcheck_1 PLAY")
+end
+local function fixed_update()
+ tick = tick + 1
+ if tick == 100 then kH.start(); print("BF_CONTROL bfcheck_1 H start 100") end
+ if tick == 500 then kH.stop(); print("BF_CONTROL bfcheck_1 H stop 500") end
+end
+local function idle() end
+return {play=play,update=idle,late_update=idle,fixed_update=fixed_update,on_gui=idle}</StringArray><Boolean key="lua">True</Boolean></Data>
+	<Blocks>
+		<Block id="0" guid="8dd9c95d-c6af-4a65-b68b-d53e8a68a23c">
+			<Transform>
+				<Position x="0" y="0" z="0" />
+				<Rotation x="0" y="0" z="0" w="1" />
+				<Scale x="1" y="1" z="1" />
+			</Transform>
+			<Data>
+				<Integer key="bmt-version">1</Integer>
+			<String key="bmt-lua_ref_key">bf_0</String></Data>
+		</Block>
+		<Block id="1" guid="3a46d747-fac4-44ee-9370-820ba9e2154e">
+			<Transform>
+				<Position x="0.0" y="0.0" z="0.5" />
+				<Rotation x="0.0" y="0.0" z="0.0" w="1.0" />
+				<Scale x="1" y="1" z="1" />
+			</Transform>
+			<Data><String key="bmt-lua_ref_key">bf_1</String></Data>
+		</Block>
+	</Blocks>
+</Machine>

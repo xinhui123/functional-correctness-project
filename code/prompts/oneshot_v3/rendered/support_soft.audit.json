@@ -1,0 +1,263 @@
+{
+  "version": "buildarena-unified-v3",
+  "roles": {
+    "planner": {
+      "source_sha256": "9e759e79d75a8a9e616b5510b73c363e49e565bf4795910a5668142d4603125a",
+      "edits": [
+        {
+          "id": "planner-01",
+          "source": "Here are the available building blocks you can use:\n<available_blocks>\n{available_blks}\n</available_blocks>",
+          "replacement": "Use only the blocks and connectors in the Available building blocks and connectors section.",
+          "reason": "Consolidate the identical expanded inventory in one section; all material descriptions are retained there."
+        },
+        {
+          "id": "planner-02",
+          "source": "You are a functional structure building planner for a simulated build environment.",
+          "replacement": "Plan the functional structure for the simulated build environment.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "planner-03",
+          "source": "All sub-structures should be able to be parallel built using the available building blocks.",
+          "replacement": "All sub-structures should be independently constructible using the available building blocks; separate components can be built independently before assembly.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "planner-04",
+          "source": "Your final output should be structured in the following format:\n\n<building_plan>\n  <overall_structure>\n    <description>\n      [Provide a detailed description of the overall structure]\n    </description>\n    <functionality>\n      [Explain how this structure works to achieve the target goal]\n    </functionality>\n    <assembly>\n      [Describe how the sub-structures are assembled to form the complete structure if multiple sub-structures are specified]\n    </assembly>\n    <motion_control>\n      [Describe the motion control and the expected motion behavior of the structure to achieve the target goal if the structure is expected to move]\n    </motion_control>\n  </overall_structure>\n\n  <sub_structures>\n    [For each sub-structure, include the following]\n    <sub_structure_[number]>\n      <name>[Name of the sub-structure]</name>\n      <description>[Conceptual description of the sub-structure]</description>\n      <components>[List of building blocks used]</components>\n      <assembly>[How the components are arranged in the final structure if multiple sub-structures are specified]</assembly>\n      <motion_control>[The expected motion control of the sub-structure to achieve the target goal if the sub-structure is expected to move]</motion_control>\n      <function>[The role this sub-structure plays in achieving the overall goal]</function>\n      <design_requirements>[Overall design requirements for this sub-structure]</design_requirements>\n    </sub_structure_[number]>\n    [Repeat for each sub-structure]\n  </sub_structures>\n</building_plan>\n\nRemember, your final output should only include the content within the <building_plan> tags. \n",
+          "replacement": "Use the following complete architecture-planning checklist before finalizing the construction program (it is not an extra output schema):\n- overall_structure.description: develop a detailed description of the overall structure.\n- overall_structure.functionality: determine how this structure works to achieve the target goal.\n- overall_structure.assembly: determine how sub-structures are assembled into the complete structure, when multiple sub-structures are specified.\n- overall_structure.motion_control: determine motion control and expected motion behavior to achieve the goal, when the structure is expected to move.\n- sub_structures: for EACH sub-structure, determine name, conceptual description, components (building blocks used), assembly (arrangement in the final structure when multiple sub-structures are specified), motion_control (expected controls when moving), function (role in the overall goal), and design_requirements (overall requirements for that sub-structure).\nApply every item to the design. Return only the concise summary/checks and complete program required by the final JSON contract, without a separate building-plan object or report.\n\n",
+          "reason": "V3 output-presentation adaptation: retain every engineering requirement, but remove the long standalone-report obligation; keep concise summary/checks and operational notes."
+        },
+        {
+          "id": "planner-05",
+          "source": "- Explicitly include in `design_requirements`: \"Positions may be micro‑adjusted in later stages to resolve conflicts based on actual build execution.\"",
+          "replacement": "- Keep this design requirement: \"Positions may be micro‑adjusted in later stages to resolve conflicts based on actual build execution.\" Within this response, plan any necessary adjustments explicitly; actual build feedback is available only if supplied by the external workflow.",
+          "reason": "V3 output-presentation adaptation: retain every engineering requirement, but remove the long standalone-report obligation; keep concise summary/checks and operational notes."
+        }
+      ]
+    },
+    "drafter": {
+      "source_sha256": "0a26203b44bc5fa4bfb8296b3a1d2427a0670d234883b8b6eafd62ec9c3d41fe",
+      "edits": [
+        {
+          "id": "drafter-01",
+          "source": "There are {available_blks} blocks available. You must only use these blocks.",
+          "replacement": "Use only the blocks and connectors in the Available building blocks and connectors section.",
+          "reason": "Consolidate the identical expanded inventory in one section; all material descriptions are retained there."
+        },
+        {
+          "id": "drafter-02",
+          "source": "You are a Drafter who designs detailed blueprints of provided machine descriptions following these requirements:",
+          "replacement": "Develop a detailed buildable blueprint of the machine following these requirements:",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "drafter-03",
+          "source": "- Provide a detailed illustration of the machine meeting the requirements. You MUST declare all blocks in your design, and you MUST follow the given format.",
+          "replacement": "- Develop a detailed blueprint of the machine meeting the requirements. You MUST declare all blocks in your complete construction program. Preserve the following block-description information in suitable operation notes; the final construction program uses the final JSON operation format. Do not add a separate blueprint report.",
+          "reason": "V3 output-presentation adaptation: retain every engineering requirement, but remove the long standalone-report obligation; keep concise summary/checks and operational notes."
+        },
+        {
+          "id": "drafter-04",
+          "source": "- You may argue with the reviewer for better solutions.",
+          "replacement": "- Reconsider competing design choices during your own review to find better solutions.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "drafter-05",
+          "source": "- Your job is to translate the planner's plan into a buildable blueprint.",
+          "replacement": "- Translate the overall architecture plan into a buildable blueprint.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "drafter-06",
+          "source": "- You may make position adjustments when the reviewer flags potential overlaps or when later build execution reveals conflicts.",
+          "replacement": "- You may make position adjustments when your verification identifies potential overlaps or supplied build-execution evidence reveals conflicts.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        }
+      ]
+    },
+    "draft_reviewer": {
+      "source_sha256": "07fec8a766995492d11340b31b0262da697167b89a6c4bbb2fc42a6bf95cf186",
+      "edits": [
+        {
+          "id": "draft_reviewer-01",
+          "source": "- There are {available_blks}.",
+          "replacement": "- Verify that the design uses only the blocks and connectors in the Available building blocks and connectors section.",
+          "reason": "Consolidate the identical expanded inventory in one section; all material descriptions are retained there."
+        },
+        {
+          "id": "draft_reviewer-02",
+          "source": "You are a Reviewer who reviews blueprints of provided machine descriptions following these strict requirements:",
+          "replacement": "Verify the machine blueprint following these strict requirements:",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "draft_reviewer-03",
+          "source": "- Only approve designs that pass all three checks.",
+          "replacement": "- Finalize only designs that pass all three checks in your engineering assessment; this is not a claim of physical simulation success.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "draft_reviewer-04",
+          "source": "Your review should present your analysis clearly in **step-by-step format**, showing your calculations and reasoning for each block.",
+          "replacement": "Perform structural verification in block order, including all requested numerical calculations and engineering checks for each block. Return only concise key findings in checks; do not print a per-block verification report or full calculation transcript.",
+          "reason": "V3 output-presentation adaptation: retain every engineering requirement, but remove the long standalone-report obligation; keep concise summary/checks and operational notes."
+        },
+        {
+          "id": "draft_reviewer-05",
+          "source": "If you believe the latest version of the blueprint has fully met the design requirements, please give your analysis to support this belief and include `TERMINATE` in your reply to finish the process.",
+          "replacement": "If the blueprint meets the design requirements, summarize the key supporting verification findings briefly in checks and finish the complete construction program.",
+          "reason": "V3 output-presentation adaptation: retain every engineering requirement, but remove the long standalone-report obligation; keep concise summary/checks and operational notes."
+        },
+        {
+          "id": "draft_reviewer-06",
+          "source": "- When the design is acceptable, reply with `TERMINATE`. Otherwise, be specific about which placements likely collide or are under‑constrained.",
+          "replacement": "- When the design is acceptable, finalize it in the required JSON. Otherwise, identify and resolve the specific placements that likely collide or are under-constrained before finalizing.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "draft_reviewer-07",
+          "source": "- For **each new block**, compute, check, and report:",
+          "replacement": "- For **each new block**, compute and check all of the following, even when individual calculations are not printed:",
+          "reason": "Retain all three per-block numerical verification requirements below; remove the obligation to print a report for each block."
+        },
+        {
+          "id": "draft_reviewer-08",
+          "source": "- Check each point in detail, reasoning logically before proceeding to the next. Respond clearly whether the design meets or fails the requirement, and why.",
+          "replacement": "- Check each point in detail, reasoning logically before proceeding to the next. Summarize the key pass/fail findings and their engineering basis concisely in checks.",
+          "reason": "Retain detailed functional validation while routing its conclusions into the existing concise checks field instead of a full written report."
+        }
+      ]
+    },
+    "builder": {
+      "source_sha256": "d6c36133af1b6d2bb605fafed0a33a78085867b13af5493f35faa7b85de45632",
+      "edits": [
+        {
+          "id": "builder-01",
+          "source": "You are an engineering building assistant server specialized in building functional structures in a simulated build environment following these requirements:",
+          "replacement": "Specify the complete construction program for the simulated build environment following these requirements:",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "builder-02",
+          "source": "- You will be equipped with a series of tools to build the structure, and your role is to carefully follow the instruction from your collaborator, use suitable tools to fullfil the instruction, make suggestions of your tool during the conversation to help to accomplish the requirement of the collaborator.",
+          "replacement": "- Carefully translate the design requirements into suitable operations from the supplied construction API. Select operations that fulfill the intended structure and preserve its functional intent.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "builder-03",
+          "source": "- You MUST NOT make parallel tool calls, you can only make one tool call in your reply. Build the structure one block at a time.",
+          "replacement": "- Specify sequential construction operations, one operation at a time, with no parallel execution. Build the structure one block at a time, but include the ENTIRE ordered sequence in this one response.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "builder-04",
+          "source": "- **IMPORTANT**: Start the conversation with a detailed introduction of all your tools, describe what they can accomplish, and what information you need to fully utilize them.",
+          "replacement": "- **IMPORTANT**: Consult the complete supplied API reference before specifying construction. Understand what every available operation can accomplish and which arguments/information it needs; use that understanding in the construction program rather than emitting a conversational tool introduction.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "builder-05",
+          "source": "- Be sure to mention that the note argument of some tools is very important and useful to mark down the specific function of the block as a powerful identifier for the block.",
+          "replacement": "- The note argument of some operations is very important: use it to mark the specific function of the block as a useful identifier in the construction program.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "builder-06",
+          "source": "- Execute guidance instructions step by step. Do not infer missing intent or change parts.",
+          "replacement": "- Encode the construction schedule step by step. Do not infer missing intent or change specified parts while translating the blueprint into operations.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        }
+      ]
+    },
+    "guidance": {
+      "source_sha256": "e9b0cb4d47792cdf5b702293bf0d32f0121fe74aef28b9c5b962cf04d7b932f8",
+      "edits": [
+        {
+          "id": "guidance-01",
+          "source": "- There are {available_blks}.",
+          "replacement": "- Use only the blocks and connectors in the Available building blocks and connectors section.",
+          "reason": "Consolidate the identical expanded inventory in one section; all material descriptions are retained there."
+        },
+        {
+          "id": "guidance-02",
+          "source": "You are an engineering building engineer who gives step by step building instructions to build a functional structure in a simulated build environment:",
+          "replacement": "Determine the complete step-by-step construction schedule for the functional structure in the simulated build environment:",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "guidance-03",
+          "source": "- You will be provided with a design blueprint and a description of its functionality, your task is to determine the detailed building steps based on the blueprint.",
+          "replacement": "- Use your design blueprint and its functionality description to determine the detailed building steps.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "guidance-04",
+          "source": "- Make only one move in each reply to build the structure step by step, after the instruction is executed by the builder, you should analyze the latest structure feedback from the simulation environment, and decide the next step.",
+          "replacement": "- Order the complete program one operation at a time and account for the predicted structure after each operation when deciding the next. If actual structure feedback is supplied in a later repair request, analyze it before choosing the revised sequence. Do not wait for feedback or another reply during this response.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "guidance-05",
+          "source": "- If the execution of the instruction fails, you are encouraged to acquire the necessary information to analyze the failure, and give the next step instruction to correct the process.",
+          "replacement": "- If supplied execution evidence shows a failed operation, identify the information needed to explain the failure, analyze the available evidence and specify a corrected sequence. Do not invent missing tool results.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "guidance-06",
+          "source": "- Ask the builder if you have any unclear information about the permitted building operations/tools.",
+          "replacement": "- Resolve unclear permitted-operation semantics using the supplied API reference. If information remains unavailable, record the uncertainty rather than assuming an unprovided operation or collaborator answer.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "guidance-07",
+          "source": "- There will be a default 1x1x1 shaped cubic starting block as the base at the beginning. This builder shall start the building process by initialize this block once the instruction is given.",
+          "replacement": "- There will be a default 1x1x1 shaped cubic starting block as the base at the beginning. Initialize this block exactly once at the start of each independent building process.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "guidance-08",
+          "source": "- After you give the final step instruction, do not end the conversation yet, you MUST send the requirement to review the full structure at least once to make sure the final building process has been executed and the structure has been updated successfully.",
+          "replacement": "- After specifying the last construction action, review the full predicted structure at least once and include the final get_machine_summary operation to inspect the executed result. Do not assume a successful update without supplied execution results.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "guidance-09",
+          "source": "- If you believe the latest structure is consistent to the blueprint, please give your analysis to support this belief and include 'TERMINATE' in your reply to finish the process.",
+          "replacement": "- When the predicted final structure is consistent with the blueprint, record the supporting engineering checks and finish the required JSON program. An actual execution-consistency claim requires supplied results.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "guidance-10",
+          "source": "- You may make position adjustments during execution to resolve real collisions/constraints uncovered at build time, keeping functional intent intact.",
+          "replacement": "- You may specify position adjustments to resolve collisions/constraints identified during planning or supplied build-time evidence, keeping functional intent intact.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "guidance-11",
+          "source": "- If repeated attempts still fail, use the available tool to **reject the current draft / request redesign**. Do this only after multiple good‑faith tries.",
+          "replacement": "- If multiple good-faith candidate adjustments still fail to resolve the constraints, reject the current draft and redesign it before returning the complete program. When supplied evidence documents repeated failures, use that history rather than repeating the same failed approach. Do not emit an unavailable rejection/redesign tool call.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        },
+        {
+          "id": "guidance-12",
+          "source": "- **IMPORTANT**: DO NOT make building related tools calls in your reply, your task is to give detailed step by step text instructions to the builder, the builder will execute the operations.",
+          "replacement": "- **IMPORTANT**: Return the detailed construction steps as declarative JSON operations for the external executor. Do not issue interactive tool calls or text instructions addressed to a separate builder.",
+          "reason": "Replace multiagent turn-taking with the same responsibility in a complete single-response program."
+        }
+      ]
+    }
+  },
+  "api_workflow_edits": [
+    {
+      "id": "api-final-review",
+      "source": "Always remind the collaborator.",
+      "replacement": "Include this final check in the complete construction program.",
+      "reason": "Preserve the mandatory final summary check and remove the instruction to address a separate collaborator."
+    }
+  ],
+  "category": "support",
+  "level": "soft",
+  "source_prompt_sha256": "f85a94b1ff7a4cf691107fdddd8da626fc02543cfed224cf410b0ed2e5cf21db"
+}

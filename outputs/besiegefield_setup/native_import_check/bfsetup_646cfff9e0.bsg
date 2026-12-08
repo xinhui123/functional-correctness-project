@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Machine version="1" bsgVersion="1.3" name="bfsetup_646cfff9e0">
+	<Global>
+		<Position x="0.0" y="1.5" z="0.0" />
+		<Rotation x="0" y="0" z="0" w="1" />
+	</Global>
+	<Data>
+		<StringArray key="requiredMods" />
+	<StringArray key="lua_files">LuaRoot/main.lua</StringArray><StringArray key="lua_modules_paths">LuaRoot/main.lua</StringArray><StringArray key="lua_data">local tick = 0
+local done = false
+local rows = {"time,block,alive,x,y,z"}
+local info = nil
+local function sample(id, ref)
+  local ok, pos = pcall(function() return info.get_block_info(ref).position() end)
+  if ok and pos ~= nil then
+    table.insert(rows, string.format("%.2f,%d,1,%.6f,%.6f,%.6f", tick / 100, id, pos.x, pos.y, pos.z))
+  else
+    table.insert(rows, string.format("%.2f,%d,0,,,", tick / 100, id))
+  end
+end
+local function sample_all()
+  info = machine.get_machine_info()
+  sample(0, 0)
+  sample(1, "bf_1")
+  sample(2, "bf_2")
+  sample(3, "bf_3")
+  sample(4, "bf_4")
+  sample(5, "bf_5")
+  sample(6, "bf_6")
+end
+local function play()
+  tick = 0
+  done = false
+  rows = {"time,block,alive,x,y,z"}
+  sample_all()
+end
+local function fixed_update()
+  if done then return end
+  tick = tick + 1
+  if tick % 4 == 0 or tick == 500 then sample_all() end
+  if tick &gt;= 500 then
+    done = true
+    print("MATRIX_BEGIN bfsetup_646cfff9e0\n" .. table.concat(rows, "\n") .. "\nMATRIX_END bfsetup_646cfff9e0")
+    for pad = 1,22 do print(" ") end
+  end
+end
+local function idle() end
+return {play=play,update=idle,late_update=idle,fixed_update=fixed_update,on_gui=idle}
+</StringArray><Boolean key="lua">True</Boolean></Data>
+	<Blocks>
+		<Block id="0" guid="b209b90b-69e4-41c4-93ed-8a1a89104856">
+			<Transform>
+				<Position x="0" y="0" z="0" />
+				<Rotation x="0" y="0" z="0" w="1" />
+				<Scale x="1" y="1" z="1" />
+			</Transform>
+			<Data>
+				<Integer key="bmt-version">1</Integer>
+			<String key="bmt-lua_ref_key">bf_0</String></Data>
+		</Block>
+		<Block id="1" guid="c6a4cb71-9f7d-4a3d-a9e1-5b81b6bbde49">
+			<Transform>
+				<Position x="0.0" y="0.0" z="0.5" />
+				<Rotation x="0.0" y="0.0" z="0.0" w="1.0" />
+				<Scale x="1" y="1" z="1" />
+			</Transform>
+			<Data><String key="bmt-lua_ref_key">bf_1</String></Data>
+		</Block>
+		<Block id="1" guid="9178536c-ed79-4d16-a46b-b31e1067355d">
+			<Transform>
+				<Position x="0.0" y="0.0" z="-0.5" />
+				<Rotation x="0.0" y="1.0" z="0.0" w="6.123233995736766e-17" />
+				<Scale x="1" y="1" z="1" />
+			</Transform>
+			<Data><String key="bmt-lua_ref_key">bf_2</String></Data>
+		</Block>
+		<Block id="2" guid="a32aef7a-efe3-4bb7-8902-d754d52a5825">
+			<Transform>
+				<Position x="-0.5" y="0.0" z="2.0" />
+				<Rotation x="0.0" y="-0.7071067811865476" z="0.0" w="0.7071067811865476" />
+				<Scale x="1" y="1" z="1" />
+			</Transform>
+			<Data>
+				<Boolean key="bmt-automatic">True</Boolean>
+				<Boolean key="bmt-auto-brake">False</Boolean>
+				<Boolean key="flipped">True</Boolean>
+			<String key="bmt-lua_ref_key">bf_3</String></Data>
+		</Block>
+		<Block id="2" guid="11986e1c-33f8-441f-a700-a571d871e43a">
+			<Transform>
+				<Position x="0.5" y="0.0" z="2.0" />
+				<Rotation x="0.0" y="0.7071067811865476" z="0.0" w="0.7071067811865476" />
+				<Scale x="1" y="1" z="1" />
+			</Transform>
+			<Data>
+				<Boolean key="bmt-automatic">True</Boolean>
+				<Boolean key="bmt-auto-brake">False</Boolean>
+			<String key="bmt-lua_ref_key">bf_4</String></Data>
+		</Block>
+		<Block id="2" guid="6f6bc451-cf53-4906-a341-8b8dc1546435">
+			<Transform>
+				<Position x="0.5" y="0.0" z="-2.0" />
+				<Rotation x="0.0" y="0.7071067811865476" z="0.0" w="0.7071067811865476" />
+				<Scale x="1" y="1" z="1" />
+			</Transform>
+			<Data>
+				<Boolean key="bmt-automatic">True</Boolean>
+				<Boolean key="bmt-auto-brake">False</Boolean>
+			<String key="bmt-lua_ref_key">bf_5</String></Data>
+		</Block>
+		<Block id="2" guid="c2a512dd-bc13-44fa-bd9b-bdbb34daf958">
+			<Transform>
+				<Position x="-0.5" y="0.0" z="-2.0" />
+				<Rotation x="0.0" y="-0.7071067811865476" z="0.0" w="0.7071067811865476" />
+				<Scale x="1" y="1" z="1" />
+			</Transform>
+			<Data>
+				<Boolean key="bmt-automatic">True</Boolean>
+				<Boolean key="bmt-auto-brake">False</Boolean>
+				<Boolean key="flipped">True</Boolean>
+			<String key="bmt-lua_ref_key">bf_6</String></Data>
+		</Block>
+	</Blocks>
+</Machine>

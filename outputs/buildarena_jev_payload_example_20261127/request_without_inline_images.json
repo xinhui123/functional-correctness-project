@@ -1,0 +1,577 @@
+{
+  "model": "typesafe/jev-1.14",
+  "state": {
+    "task": "**Constraints:**\n- Use only one sub-structure.\n- The cargo will not show in the building process, do not include it in the building plan.\n\n**Goal:**\n- Move a 4x8x1.5 cargo (long axis along the north-south direction) with 50 units mass from the starting position (x=0, y=0) on the ground to the target position (x=10, y=10) on the ground (north-east direction), and back to the starting position in the simulation environment.\n\n**Evaluation Protocol:**\n- The machine will be placed at (x=0, y=0) on the ground in the simulation environment.\n- The cargo will be loaded to the machine by freely dropping from above the starting position (x=0, y=0, z=3.5).\n- The cargo will not have solid connection with the machine.\n- An open-loop control sequence will be programmed by a specialized AI agent following your plan, consisting of a list of commands with the format:\n  - [time: when to press the control key, command: the control key to press, duration: how long to hold the key]\n- The trajectory of both cargo and machine will be recorded as feedback and optimized over three trials by adjusting the control sequence.\n- The final score will be the best score across the three trials.\n\n**Scoring Metrics:**\n- *Trajectory Deviation:* Distance between the actual trajectory of the cargo and the ideal straight-line path from start to target (smaller is better).\n- *Structure Stability:* Whether the machine remains intact during driving (higher stability is better).\n- *Time Efficiency:* Time taken to reach the target position (shorter is better).\n- *Cost:* Number of blocks used to construct the machine (fewer is better).\n",
+    "revision": 1,
+    "status": "evaluated",
+    "passed": false,
+    "construction_error": "",
+    "terminal_time_s": 30,
+    "windows": {
+      "whole": {
+        "start_s": 0,
+        "end_s": 30,
+        "reached": true
+      },
+      "before_rightarrow": {
+        "start_s": 0,
+        "end_s": 1.2,
+        "reached": true,
+        "end_exclusive": true
+      },
+      "after_rightarrow": {
+        "start_s": 1.2,
+        "end_s": 30,
+        "reached": true
+      },
+      "before_uparrow": {
+        "start_s": 0,
+        "end_s": 2.8,
+        "reached": true,
+        "end_exclusive": true
+      },
+      "after_uparrow": {
+        "start_s": 2.8,
+        "end_s": 30,
+        "reached": true
+      },
+      "before_downarrow": {
+        "start_s": 0,
+        "end_s": 6.0,
+        "reached": true,
+        "end_exclusive": true
+      },
+      "after_downarrow": {
+        "start_s": 6.0,
+        "end_s": 30,
+        "reached": true
+      }
+    },
+    "events": [
+      {
+        "event": "observed_motion",
+        "metric": "root.height",
+        "time_s": 0.28,
+        "initial": 6.23,
+        "observed": 5.68
+      },
+      {
+        "event": "observed_motion",
+        "metric": "target.height",
+        "time_s": 0.28,
+        "initial": 10.23,
+        "observed": 9.67
+      },
+      {
+        "event": "observed_motion",
+        "metric": "machine.tracked_peak_height",
+        "time_s": 0.28,
+        "initial": 6.23,
+        "observed": 5.68
+      },
+      {
+        "event": "observed_motion",
+        "metric": "target.horizontal_displacement",
+        "time_s": 18.56,
+        "initial": 0.0,
+        "observed": 0.5025
+      }
+    ],
+    "metrics": {
+      "root.height": {
+        "initial": 6.23,
+        "max": 6.23,
+        "final": 0.56
+      },
+      "root.horizontal_displacement": {
+        "initial": 0.0,
+        "max": 0.3265,
+        "final": 0.247
+      },
+      "target.height": {
+        "initial": 10.23,
+        "max": 10.23,
+        "final": 1.06
+      },
+      "target.horizontal_displacement": {
+        "initial": 0.0,
+        "max": 0.5235,
+        "final": 0.5197
+      },
+      "machine.tracked_peak_height": {
+        "initial": 6.23,
+        "max": 6.23,
+        "final": 0.56
+      },
+      "score.num_blocks": {
+        "initial": 109,
+        "max": 109,
+        "final": 109
+      },
+      "score.total_mass": {
+        "initial": 37.05,
+        "max": 37.05,
+        "final": 37.05
+      },
+      "score.max_transport_distance": {
+        "initial": 0.5235,
+        "max": 0.5235,
+        "final": 0.5235
+      },
+      "score.initial_max_height": {
+        "initial": 10.23,
+        "max": 10.23,
+        "final": 10.23
+      },
+      "score.wheel_count": {
+        "initial": 4,
+        "max": 4,
+        "final": 4
+      },
+      "score.max_wheel_distance_variation": {
+        "initial": 2.7984,
+        "max": 2.7984,
+        "final": 2.7984
+      },
+      "score.max_height": {
+        "initial": 10.23,
+        "max": 10.23,
+        "final": 10.23
+      },
+      "score.max_speed": {
+        "initial": 6.8007,
+        "max": 6.8007,
+        "final": 6.8007
+      },
+      "score.max_progress_ratio": {
+        "initial": 0.0105,
+        "max": 0.0105,
+        "final": 0.0105
+      },
+      "score.direction_consistency": {
+        "initial": 0.0927,
+        "max": 0.0927,
+        "final": 0.0927
+      },
+      "score.backtrack_penalty": {
+        "initial": 0.0445,
+        "max": 0.0445,
+        "final": 0.0445
+      },
+      "score.lateral_deviation": {
+        "initial": 0.0806,
+        "max": 0.0806,
+        "final": 0.0806
+      },
+      "score.path_efficiency": {
+        "initial": 23.3731,
+        "max": 23.3731,
+        "final": 23.3731
+      },
+      "score.final_distance_ratio": {
+        "initial": 0.9905,
+        "max": 0.9905,
+        "final": 0.9905
+      }
+    },
+    "control_checkpoints": {
+      "after_rightarrow": {
+        "target.height": {
+          "last_before": [
+            1.16,
+            1.58
+          ],
+          "first_after": [
+            1.2,
+            1.6
+          ]
+        },
+        "target.horizontal_displacement": {
+          "last_before": [
+            1.16,
+            0.03162277660168379
+          ],
+          "first_after": [
+            1.2,
+            0.04123105625617661
+          ]
+        },
+        "root.height": {
+          "last_before": [
+            1.16,
+            0.93
+          ],
+          "first_after": [
+            1.2,
+            0.84
+          ]
+        }
+      },
+      "after_uparrow": {
+        "target.height": {
+          "last_before": [
+            2.76,
+            1.0
+          ],
+          "first_after": [
+            2.8,
+            1.03
+          ]
+        },
+        "target.horizontal_displacement": {
+          "last_before": [
+            2.76,
+            0.26305892875931813
+          ],
+          "first_after": [
+            2.8,
+            0.25317977802344327
+          ]
+        },
+        "root.height": {
+          "last_before": [
+            2.76,
+            0.5
+          ],
+          "first_after": [
+            2.8,
+            0.53
+          ]
+        }
+      },
+      "after_downarrow": {
+        "target.height": {
+          "last_before": [
+            5.96,
+            1.02
+          ],
+          "first_after": [
+            6.0,
+            1.04
+          ]
+        },
+        "target.horizontal_displacement": {
+          "last_before": [
+            5.96,
+            0.1835755975068582
+          ],
+          "first_after": [
+            6.0,
+            0.1835755975068582
+          ]
+        },
+        "root.height": {
+          "last_before": [
+            5.96,
+            0.53
+          ],
+          "first_after": [
+            6.0,
+            0.54
+          ]
+        }
+      }
+    },
+    "prediction_check": {
+      "metric": "target.horizontal_displacement",
+      "window": "after_uparrow",
+      "reducer": "max",
+      "operator": ">=",
+      "value": 1.0,
+      "status": "not_met",
+      "measured": 0.523546,
+      "evidence_time_s": 19.24,
+      "samples": 681
+    },
+    "sample_counts": {
+      "root.height": 750,
+      "root.horizontal_displacement": 750,
+      "target.height": 750,
+      "target.horizontal_displacement": 750,
+      "machine.tracked_peak_height": 750
+    },
+    "connection_observations": "unavailable",
+    "bundles": {
+      "TEXT_ONLY": {
+        "frames": [],
+        "description": "Use measured text evidence without images.",
+        "focus": null
+      },
+      "OVERVIEW": {
+        "frames": [
+          {
+            "phase": "before",
+            "view": "isometric",
+            "sha256": "5bc61017188cf43402339e4b54212615345b649f149f12eb48c4c0976c515f9a",
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 0
+          },
+          {
+            "phase": "before",
+            "view": "top",
+            "sha256": "b845316d3dc899db8d84b85943f4eec9d06f264d3fcde9b156a30550a52b28ac",
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 0
+          },
+          {
+            "phase": "after",
+            "view": "isometric",
+            "sha256": "e59b29234c5486b638f58974cf6f0f00c48d66bc0f21db20f5ded5b742b1a379",
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 30
+          },
+          {
+            "phase": "after",
+            "view": "front",
+            "sha256": "7490ee770ab909ca33861ad8af82e53ca3358d4071da74a196c7ded14348096b",
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 30
+          }
+        ],
+        "description": "Inspect general build geometry and terminal state.",
+        "focus": null
+      },
+      "FIRST_EVENT": {
+        "frames": [
+          {
+            "phase": "before",
+            "view": "isometric",
+            "sha256": "5bc61017188cf43402339e4b54212615345b649f149f12eb48c4c0976c515f9a",
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 0
+          },
+          {
+            "phase": "during",
+            "view": "front",
+            "sha256": "e1cef1f8bb35b4565b99befdebf5689b7857c12f70042b3376b27848afd8311a",
+            "requested_tick": 500,
+            "observer_tick": 500,
+            "requested_seconds": 5.0,
+            "observed_seconds": 5.0,
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 5.0
+          },
+          {
+            "phase": "after",
+            "view": "isometric",
+            "sha256": "e59b29234c5486b638f58974cf6f0f00c48d66bc0f21db20f5ded5b742b1a379",
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 30
+          },
+          {
+            "phase": "during",
+            "view": "right",
+            "sha256": "eeb3cd241185858f28d7ca0637a617c9fa2d4d17124289a44e7250933d94fc8c",
+            "requested_tick": 500,
+            "observer_tick": 500,
+            "requested_seconds": 5.0,
+            "observed_seconds": 5.0,
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 5.0
+          }
+        ],
+        "description": "Inspect frames nearest the first prioritized measured event.",
+        "focus": {
+          "event": "observed_motion",
+          "metric": "root.height",
+          "time_s": 0.28,
+          "initial": 6.23,
+          "observed": 5.68
+        },
+        "frame_offsets_s": [
+          -0.28,
+          4.72,
+          29.72,
+          4.72
+        ]
+      },
+      "PREDICTION_CHECK": {
+        "frames": [
+          {
+            "phase": "before",
+            "view": "isometric",
+            "sha256": "5bc61017188cf43402339e4b54212615345b649f149f12eb48c4c0976c515f9a",
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 0
+          },
+          {
+            "phase": "during",
+            "view": "front",
+            "sha256": "8a6006e3cfd830e9e698598fbb6d1ac2358e2b5c57dce3243327b09178221398",
+            "requested_tick": 1500,
+            "observer_tick": 1500,
+            "requested_seconds": 15.0,
+            "observed_seconds": 15.0,
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 15.0
+          },
+          {
+            "phase": "during",
+            "view": "front",
+            "sha256": "ab5c5cf284d421e4f7daaac00a225af55d3967a5e970b84cbb6292d27a1f691f",
+            "requested_tick": 2000,
+            "observer_tick": 2000,
+            "requested_seconds": 20.0,
+            "observed_seconds": 20.0,
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 20.0
+          },
+          {
+            "phase": "after",
+            "view": "isometric",
+            "sha256": "e59b29234c5486b638f58974cf6f0f00c48d66bc0f21db20f5ded5b742b1a379",
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 30
+          }
+        ],
+        "description": "Inspect the discrepancy in the preceding repair's prediction.",
+        "focus": {
+          "metric": "target.horizontal_displacement",
+          "window": "after_uparrow",
+          "reducer": "max",
+          "operator": ">=",
+          "value": 1.0,
+          "status": "not_met",
+          "measured": 0.523546,
+          "evidence_time_s": 19.24,
+          "samples": 681
+        },
+        "frame_offsets_s": [
+          -19.24,
+          -4.24,
+          0.76,
+          10.76
+        ]
+      },
+      "CONTROL_PHASE": {
+        "frames": [
+          {
+            "phase": "before",
+            "view": "isometric",
+            "sha256": "5bc61017188cf43402339e4b54212615345b649f149f12eb48c4c0976c515f9a",
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 0
+          },
+          {
+            "phase": "during",
+            "view": "front",
+            "sha256": "e1cef1f8bb35b4565b99befdebf5689b7857c12f70042b3376b27848afd8311a",
+            "requested_tick": 500,
+            "observer_tick": 500,
+            "requested_seconds": 5.0,
+            "observed_seconds": 5.0,
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 5.0
+          },
+          {
+            "phase": "during",
+            "view": "front",
+            "sha256": "97b39c515a24d53190cf564662d4646cb6d4a1848012ec31573fd77fb9e9e58f",
+            "requested_tick": 1000,
+            "observer_tick": 1000,
+            "requested_seconds": 10.0,
+            "observed_seconds": 10.0,
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 10.0
+          },
+          {
+            "phase": "after",
+            "view": "isometric",
+            "sha256": "e59b29234c5486b638f58974cf6f0f00c48d66bc0f21db20f5ded5b742b1a379",
+            "revision": 1,
+            "coordinate_system": "Unity Y up; construction API Z up",
+            "source_time": 30
+          }
+        ],
+        "description": "Inspect the latest observed control transition.",
+        "focus": {
+          "window": "after_downarrow",
+          "time_s": 6.0,
+          "observations": {
+            "target.height": {
+              "last_before": [
+                5.96,
+                1.02
+              ],
+              "first_after": [
+                6.0,
+                1.04
+              ]
+            },
+            "target.horizontal_displacement": {
+              "last_before": [
+                5.96,
+                0.1835755975068582
+              ],
+              "first_after": [
+                6.0,
+                0.1835755975068582
+              ]
+            },
+            "root.height": {
+              "last_before": [
+                5.96,
+                0.53
+              ],
+              "first_after": [
+                6.0,
+                0.54
+              ]
+            }
+          }
+        },
+        "frame_offsets_s": [
+          -6.0,
+          -1.0,
+          4.0,
+          24.0
+        ]
+      }
+    },
+    "preview_images": [
+      {
+        "type": "image_url",
+        "image_url": {
+          "url": "data:image/png;base64,<omitted: jev_preview_1.png, 107254 bytes>",
+          "detail": "low"
+        }
+      },
+      {
+        "type": "image_url",
+        "image_url": {
+          "url": "data:image/png;base64,<omitted: jev_preview_2.png, 172069 bytes>",
+          "detail": "low"
+        }
+      }
+    ]
+  },
+  "questions": {
+    "evidence_bundle": {
+      "type": "choice",
+      "instructions": "Select one existing evidence bundle for GPT to investigate the failed revision. Use the observed discrepancy and the timestamps. Images distant from an event may only show the aftermath. Choose UNSURE when evidence is ambiguous. This choice controls input evidence only.",
+      "criteria": {
+        "TEXT_ONLY": "Use measured text evidence without images.",
+        "OVERVIEW": "Inspect general build geometry and terminal state.",
+        "FIRST_EVENT": "Inspect frames nearest the first prioritized measured event.",
+        "PREDICTION_CHECK": "Inspect the discrepancy in the preceding repair's prediction.",
+        "CONTROL_PHASE": "Inspect the latest observed control transition.",
+        "UNSURE": "Use the controller's default overview."
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "brace_four_corner_frame",
+  "revision": 1,
+  "status": "candidate",
+  "category": "lift",
+  "level": "medium",
+  "effect": "Preserve sustained elevation after the existing actuation",
+  "minimum_peak_height": 30,
+  "maximum_elevation_change": 0,
+  "material": "Small Wooden Block",
+  "connector_type": "7",
+  "roles": {
+    "south_lower": {"parent": "root", "face": "south"},
+    "south_upper": {"parent": "south_lower", "face": "up"},
+    "north_lower": {"parent": "root", "face": "north"},
+    "north_upper": {"parent": "north_lower", "face": "up"}
+  },
+  "groups": {
+    "ties": [
+      ["south_upper", "up", "north_upper", "up"],
+      ["south_lower", "down", "north_lower", "down"]
+    ],
+    "diagonals": [
+      ["south_upper", "south", "north_lower", "north"],
+      ["north_upper", "north", "south_lower", "south"]
+    ]
+  }
+}
