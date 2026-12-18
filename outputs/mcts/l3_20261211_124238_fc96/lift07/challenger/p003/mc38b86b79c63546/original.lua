@@ -1,0 +1,49 @@
+-- Created 11/12/2026 15:07:17
+local frame_count = 0
+local refresh_rate = 25
+-- Start of the control configuration
+-- End of the control configuration
+local function play()
+  end
+local function update()
+  end
+local function late_update()
+  end
+local function fixed_update()
+  -- frame-rate independent update (called 100 times per second)
+  frame_count = frame_count + 1
+  current_time = frame_count / 100
+  -- Start of the control sequence
+  -- End of the control sequence
+  -- Print the position of the starting block every 1/5 seconds
+  if frame_count % (100 / refresh_rate) == 0 then
+    machine_info = machine.get_machine_info()
+    block_2 = machine_info.get_block_info("WaterCannon_66e72914")
+    position_2 = block_2.position()
+    burn_2 = block_2.burning()
+    print(string.format("%.1f, %s, %s", current_time, "ID_2", tostring(burn_2)))
+    print(string.format("%.1f, %s, %.1f, %.1f, %.1f", current_time, "ID_2", position_2.x, position_2.y, position_2.z))
+    block_3 = machine_info.get_block_info("Torch_a30c33a8")
+    position_3 = block_3.position()
+    print(string.format("%.1f, %s, %.1f, %.1f, %.1f", current_time, "ID_3", position_3.x, position_3.y, position_3.z))
+    block_4 = machine_info.get_block_info("Torch_23ee089a")
+    position_4 = block_4.position()
+    print(string.format("%.1f, %s, %.1f, %.1f, %.1f", current_time, "ID_4", position_4.x, position_4.y, position_4.z))
+    block_5 = machine_info.get_block_info("Torch_99c7b131")
+    position_5 = block_5.position()
+    print(string.format("%.1f, %s, %.1f, %.1f, %.1f", current_time, "ID_5", position_5.x, position_5.y, position_5.z))
+    block_6 = machine_info.get_block_info("WaterCannon_88a36878")
+    position_6 = block_6.position()
+    burn_6 = block_6.burning()
+    print(string.format("%.1f, %s, %s", current_time, "ID_6", tostring(burn_6)))
+    print(string.format("%.1f, %s, %.1f, %.1f, %.1f", current_time, "ID_6", position_6.x, position_6.y, position_6.z))
+    block_7 = machine_info.get_block_info("WaterCannon_816a9492")
+    position_7 = block_7.position()
+    burn_7 = block_7.burning()
+    print(string.format("%.1f, %s, %s", current_time, "ID_7", tostring(burn_7)))
+    print(string.format("%.1f, %s, %.1f, %.1f, %.1f", current_time, "ID_7", position_7.x, position_7.y, position_7.z))
+    end
+  end
+local function on_gui()
+  end
+return {play = play, update = update, late_update = late_update, fixed_update = fixed_update, on_gui = on_gui} 

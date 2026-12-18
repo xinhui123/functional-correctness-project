@@ -58,6 +58,14 @@ graph LR
     T_2026W49_004["📊 buildarena-adaptive<br/>Support/Transport L3 …"]:::experiment
     T_2026W49_005["📊 buildarena-adaptive<br/>Same-task L3 skill te…"]:::experiment
   end
+  subgraph wk_2026_W50["2026-W50"]
+    direction TB
+    T_2026W50_001["📊 buildarena-mcts<br/>Two-trial non-LLM sea…"]:::experiment
+  end
+  subgraph wk_2026_W51["2026-W51"]
+    direction TB
+    T_2026W51_001["📊 buildarena-machine-search<br/>Grid picks passed 1 o…"]:::experiment
+  end
   T_2026W43_001 --> T_2026W43_002
   T_2026W43_002 --> T_2026W43_003
   T_2026W43_003 --> T_2026W43_004
@@ -110,6 +118,8 @@ graph LR
 | `T-2026W49-003` | 2026-12-01 | experiment | buildarena-adaptive | GPT-5 passed 7/10 on Lift L3 and applied its own D6 heater correction on D7. | `EXP-2026W49-011` | - |
 | `T-2026W49-004` | 2026-12-02 | experiment | buildarena-adaptive | Support/Transport L3 completed in 3h55m44s: Sol 20/20, GPT-5 7/20; verified Support online skill reuse. | `EXP-2026W49-019` | - |
 | `T-2026W49-005` | 2026-12-04 | experiment | buildarena-adaptive | Same-task L3 skill text reached 54/55 initial and 25/38 repair requests. This measures exposure during same-task adaptation. A held-out control can test independent generalization. | `EXP-2026W49-024` | - |
+| `T-2026W50-001` | 2026-12-11 | experiment | buildarena-mcts | Two-trial non-LLM searches produced 7/300 native L3 passes and 0/100 Transport round trips. Fixed and evolved rules passed on the same first design and tied on success in all 30 matched searches. | `EXP-2026W50-003` | - |
+| `T-2026W51-001` | 2026-12-17 | experiment | buildarena-machine-search | Grid picks passed 1 of 3 settings. Both tilted L3 flights passed. The six passing flights separated near 1489 m, and both L3 bridge centers failed without direct braces. | `EXP-2026W51-007` | - |
 <!-- TIMELINE:TABLE:END -->
 
 ---

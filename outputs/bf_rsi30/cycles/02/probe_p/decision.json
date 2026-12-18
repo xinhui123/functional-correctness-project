@@ -1,0 +1,40 @@
+{
+  "candidate": {
+    "code": "return {\"text\": text, \"indices\": indices}",
+    "prompts": {
+      "initial": "",
+      "repair": "",
+      "retrieve": "",
+      "learn": "",
+      "review": "Before choosing a functional revision, compare the recorded controls with the existing actuator's activation requirements. A PLAY-only log is not evidence that any key-bound actuator was triggered. If activation under the fixed controls is unverified, prioritize one change to an existing actuator's activation configuration that enables operation under those controls, if supported. Preserve validated attachment geometry for this test; do not request additional controls or infer activation from part survival. Treat increased target motion as diagnostic evidence, not as native success."
+    }
+  },
+  "edit": {
+    "field": "review",
+    "replacement": "Before choosing a functional revision, compare the recorded controls with the existing actuator's activation requirements. A PLAY-only log is not evidence that any key-bound actuator was triggered. If activation under the fixed controls is unverified, prioritize one change to an existing actuator's activation configuration that enables operation under those controls, if supported. Preserve validated attachment geometry for this test; do not request additional controls or infer activation from part survival. Treat increased target motion as diagnostic evidence, not as native success.",
+    "rationale": "Design 1 passed construction and retained all 18 parts, but its PLAY-only run produced only 6.31 degrees of maximum target rotation and no native win. Actuator activation is therefore worth checking, although the evidence does not establish inactivity. Designs 0, 2 and 3 failed construction; the previously tested repair instruction reduced rejections without improving matched outcomes and was not promoted. This change instead targets the functional bottleneck while preserving valid geometry.",
+    "predicted_effect": "If an existing actuator is inactive because it requires an unissued keypress, the next valid activation-only revision should produce greater target angular speed or rotation than design 1's 0.210 rad/s and 6.31 degrees. Unchanged motion would weaken that explanation; native win remains the success criterion."
+  },
+  "replay": [
+    {
+      "stage": "initial",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": false
+    },
+    {
+      "stage": "review",
+      "changed": true
+    }
+  ]
+}

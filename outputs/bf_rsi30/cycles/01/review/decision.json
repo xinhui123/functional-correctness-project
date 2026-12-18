@@ -1,0 +1,40 @@
+{
+  "candidate": {
+    "code": "return {\"text\": text, \"indices\": indices}",
+    "prompts": {
+      "initial": "",
+      "repair": "For the observed 18-part design family, if validation reports an overlap between order_id 14 and 17, use the previously construction-valid attachment for block 17: parent=10, bp_id=6. Preserve the other blocks for this repair and revalidate. Do not retry the already rejected block-17 attachments (parent=6, bp_id=5) or (parent=10, bp_id=5). This is a geometry repair only; it is not evidence of task success.",
+      "retrieve": "",
+      "learn": "",
+      "review": ""
+    }
+  },
+  "edit": {
+    "field": "repair",
+    "replacement": "For the observed 18-part design family, if validation reports an overlap between order_id 14 and 17, use the previously construction-valid attachment for block 17: parent=10, bp_id=6. Preserve the other blocks for this repair and revalidate. Do not retry the already rejected block-17 attachments (parent=6, bp_id=5) or (parent=10, bp_id=5). This is a geometry repair only; it is not evidence of task success.",
+    "rationale": "Designs 0, 2 and 3 failed with the same overlap between blocks 14 and 17. Design 1 used parent=10, bp_id=6 for block 17 and reached simulation with all 18 parts surviving. Later attempts reverted to rejected attachments. The valid design still failed the native win rule after four seconds, with only 6.11 degrees of maximum target rotation, so this change addresses repeated construction failures rather than claiming a functional solution.",
+    "predicted_effect": "When this overlap recurs in the same design family, the next repair should pass construction validation instead of repeating either rejected attachment, allowing another simulation evaluation. Native task success is not predicted from this repair alone."
+  },
+  "replay": [
+    {
+      "stage": "initial",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": true
+    },
+    {
+      "stage": "repair",
+      "changed": true
+    },
+    {
+      "stage": "repair",
+      "changed": true
+    },
+    {
+      "stage": "review",
+      "changed": false
+    }
+  ]
+}

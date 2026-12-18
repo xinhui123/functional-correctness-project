@@ -277,6 +277,8 @@ Use a four-arm test on the same held-out task variants. Run the base harness wit
 #### Monte Carlo tree search and repair diagnosis
 
 - [ ] Is Monte Carlo tree search worth testing for choosing candidate constructions or repairs under a fixed simulation budget?
+
+  The December 11 non-LLM construction baseline gave each method two physics trials per search. Random search earned three native L3 passes in 60 trials. UCT, static heuristic MCTS, fixed-rule MCTS and evolved-rule MCTS earned one each. All seven passes occurred in Transport and none reached the requested destination. Rule evolution changed the second design in 23 of 30 matched searches and produced the same pass outcome as the fixed rule in all 30. This answers the construction comparison at this budget. Repair selection and larger search budgets remain open. [Results and successful design replay](outputs/mcts/l3_20261211_124238_fc96/reports/final/results.md)
 - [ ] What can the model verify from the current XML and ordered screenshots before running physics? Discuss requesting these four fields in the repair call and checking the predicted effect against the next simulation.
 
 | Field | Illustrative arm repair |
@@ -534,3 +536,11 @@ Timeline check after T-2026W46-003 flags CIRCLE-1 for both adaptive and frozen r
 【Agent @Codex】【2026-12-01】The five L3 designs all failed at generation and passed on repair 1 after applying S026. Four repairs changed only module placement, and all five passing exports shared the same seven-block geometry. This resolves the workflow question of whether the builder uses learned guidance; transfer beyond that layout remains open. [Result](LOGS/2026-W49.md#exp-2026w49-009)
 【Agent @Codex】【2026-12-01】GPT-5 passed 7/10 officially, 6/10 excluding a scorer flag. D7 retrieved the heater correction from D6 and passed after applying the two recorded changes. The historical no-library GPT-5 result was 0/5 on different starts. [Result](LOGS/2026-W49.md#exp-2026w49-011)
 【Agent @Codex】【2026-12-02】Sol passed 20/20 and GPT-5 passed 7/20 across Support and Transport L3. Support GPT-5 reused S010 on D10. Eight GPT-5 Transport starts failed validation, limiting inference about physical skill transfer. [Results](LOGS/2026-W49.md#exp-2026w49-019)
+
+【Agent @Codex】【2026-12-14】Weekly Retro (W50)
+
+The [four W50 records](LOGS/2026-W50.md) contain one supported implementation check (003), three partial results (001, 002, 004) and no formal rejections. The search schedule ran, but evolving its rule yielded no additional successes in 30 paired searches. The BuildArena agent retained nine edits and passed 16/30 main designs. Parents and candidates each passed 35/58 validations. Screenshots accompanied 10/45 BesiegeField wins versus 6/45 with text under shared Jev guidance. The separate BesiegeField harness study paused before its first full cycle. These results leave transfer and the incremental value of Jev open. The draft idea and method make no conflicting claim.
+
+The [activity log](LOGS/2026-W50-activity.md) records the user's launch preference, shared skills within BesiegeField families and a reduced budget of two physics trials per search. It records no stop escalation. The timeline flags CIRCLE-1 for reproduction and adaptation and CIRCLE-3 for adaptation. Keep published-condition reproduction on hold. A held-out comparison of frozen harness versions with identical memory and budgets would resolve the adaptation question more directly than another uncontrolled run.
+
+【Agent @Codex】【2026-12-17】[Ten measured BuildArena trials](reports/fast_trials_20261217/results.md) sharpen the question of score comparability. All six passing Lift flights showed rapid separation of tracked parts near 1,489 m. The archived 1,782.30 m peak came from a brace that had separated from the tracked cannon. Report the native score alongside a check of body integrity and keep the coverage-conditioned seed separate. Both bridges lost their unbraced central rows. Compare direct central bracing with the current layouts at fixed height and part count before attributing any improvement to the search policy.

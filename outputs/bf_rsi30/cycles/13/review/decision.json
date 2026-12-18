@@ -1,0 +1,56 @@
+{
+  "candidate": {
+    "code": "return {\"text\": text, \"indices\": indices}",
+    "prompts": {
+      "initial": "",
+      "repair": "When a repair deletes or inserts blocks, rebuild order_id values as consecutive integers starting at 0 in output order, and remap every parent, parent_a and parent_b reference through the same old-to-new ID mapping. Preserve root sentinel -1. Check that every referenced parent exists and precedes its child. Treat this as bookkeeping only; do not change attachment points or add mechanical changes merely to renumber the tree.",
+      "retrieve": "",
+      "learn": "",
+      "review": ""
+    }
+  },
+  "edit": {
+    "field": "repair",
+    "replacement": "When a repair deletes or inserts blocks, rebuild order_id values as consecutive integers starting at 0 in output order, and remap every parent, parent_a and parent_b reference through the same old-to-new ID mapping. Preserve root sentinel -1. Check that every referenced parent exists and precedes its child. Treat this as bookkeeping only; do not change attachment points or add mechanical changes merely to renumber the tree.",
+    "rationale": "Design 1 removed order_id 15 without renumbering subsequent blocks and failed with 'Unexpected keys/order at block 15.' Design 2 corrected the indexing and reached simulation. It retained all 32 parts but produced no progress or native win: the root fell from y=5.55 to 1.45, and all target tracks remained stationary despite payload motion. Design 3 separately failed on an unavailable attachment point. Earlier size- and spring-focused interventions failed matched validation; this narrower change addresses the directly observed indexing regression, not launch performance.",
+    "predicted_effect": "Deletion/insertion repairs should produce contiguous IDs and valid remapped parent references, reducing 'Unexpected keys/order' rejections and allowing more candidates to reach geometric validation or simulation within the fixed repair cap. Geometric failures and unsuccessful launches may remain unchanged."
+  },
+  "replay": [
+    {
+      "stage": "initial",
+      "changed": false
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": true
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": true
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": true
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "review",
+      "changed": false
+    }
+  ]
+}

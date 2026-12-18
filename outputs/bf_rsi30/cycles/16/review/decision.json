@@ -1,0 +1,56 @@
+{
+  "candidate": {
+    "code": "return {\"text\": text, \"indices\": indices}",
+    "prompts": {
+      "initial": "",
+      "repair": "For a construction-valid catapult that fails in simulation, make the next repair a controlled mechanical experiment: identify one motion failure supported by telemetry, state an observable prediction, and change only one mechanical subsystem while preserving the others. Before diagnosing insufficient launch impulse or adding springs, compare the throwing arm's orientation and holder position relative to the chassis; shared downward motion and similar peak speeds can reflect the whole machine falling rather than powered throwing. If the available samples cannot establish relative motion, state that uncertainty. In particular, if testing chassis support or stability, hold the throwing arm, holder and spring bank fixed; do not simultaneously add springs or brace the moving launch linkage. Treat terminal payload position and peak speed as partial trajectory evidence, not proof of the flight arc or successful target contact. Judge the experiment by the predicted motion change and the native win result.",
+      "retrieve": "",
+      "learn": "",
+      "review": ""
+    }
+  },
+  "edit": {
+    "field": "repair",
+    "replacement": "For a construction-valid catapult that fails in simulation, make the next repair a controlled mechanical experiment: identify one motion failure supported by telemetry, state an observable prediction, and change only one mechanical subsystem while preserving the others. Before diagnosing insufficient launch impulse or adding springs, compare the throwing arm's orientation and holder position relative to the chassis; shared downward motion and similar peak speeds can reflect the whole machine falling rather than powered throwing. If the available samples cannot establish relative motion, state that uncertainty. In particular, if testing chassis support or stability, hold the throwing arm, holder and spring bank fixed; do not simultaneously add springs or brace the moving launch linkage. Treat terminal payload position and peak speed as partial trajectory evidence, not proof of the flight arc or successful target contact. Judge the experiment by the predicted motion change and the native win result.",
+    "rationale": "Designs 0 and 1 failed size validation. Designs 2 and 3 passed and retained all parts, but neither produced progress or a native win. The controlled spring-bank expansion from 2 to 12 springs changed separation only from 57.6 to 57.3. In both runs the root fell about 5.1 units, while the arm and holder ended near their initial chassis-relative positions and orientations. Payload peak speeds around 17.4 therefore do not establish a powered launch. The existing repair instruction previously improved matched validation; this adds only a relative-motion diagnostic rather than replacing that successful experimental discipline or repeating unsuccessful size/indexing guidance.",
+    "predicted_effect": "On the next comparable failed simulation, the repair explanation should distinguish chassis descent from arm/holder motion before selecting a subsystem. If relative launch motion is not established, it should avoid another spring-count increase justified solely by payload speed or separation score. Native wins remain the outcome test; improvement is not guaranteed."
+  },
+  "replay": [
+    {
+      "stage": "initial",
+      "changed": false
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": true
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": true
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": true
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "review",
+      "changed": false
+    }
+  ]
+}

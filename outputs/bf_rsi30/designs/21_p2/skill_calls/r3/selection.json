@@ -1,0 +1,17 @@
+{
+  "phase": "repair",
+  "processed_pairs": 6,
+  "selected": [
+    {
+      "id": "S002",
+      "version": 1,
+      "title": "Rebuild an unstable elevated ball pusher as a low, longer-wheelbase machine",
+      "applies_when": "A powered machine must deliver an iron ball along a straight road within a short simulation horizon, but its elevated, heavily braced chassis pitches or rolls and makes little ball progress despite remaining intact. The permitted parts support the tested replacement chassis, wheel branches and raised forward contact arm.",
+      "correction": "Keep the supplied controls unchanged and apply the rebuild as one interacting package. Remove the elevated support structure, type-9 braces and multiple forward contact branches. Place the root near wheel-axle height (tested y=1.5 rather than 5.55). Attach two opposed type-63 longitudinal wheel supports to the root's front and rear attachment points. Mount a mirrored pair of type-2 driven wheels on each support, using its lateral attachment points (tested bp_id 3 and 6), giving front and rear axle positions near z=+3 and -3. Extend each of these four wheels outward with three serial type-2 children at outward attachment point 0, preserving mirrored wheel orientations; this shortens each previous five-wheel chain to four wheels. Build one raised central contact arm: root attachment 4 \u2192 type-15 support \u2192 type-15 support at attachment 0 \u2192 type-1 forward member at attachment 4 \u2192 type-15 member at attachment 0 \u2192 terminal type-27 ball-contact part at attachment 0. In the tested placement, the terminal contact was at y=3.5, z=3.5. Also attach the tested rear-mounted type-35 part to attachment 0 of the rear longitudinal support.",
+      "expected_effect": "The combined rebuild can maintain a more upright pushing platform and increase useful forward ball travel. In the paired run, root peak angular speed fell from 16.91 to 6.99, root peak speed rose from 16.41 to 22.25, and ball forward displacement increased from about 12.0 to 45.9. The native scene registered a win at 4.74 seconds, whereas the earlier machine timed out at 5 seconds.",
+      "limits": "Only the complete rebuild was tested; lowering, longer wheelbase, support replacement, fewer serial wheels, brace removal, contact-arm consolidation and the rear accessory have no isolated effect estimates. One successful repair does not establish superiority over other layouts. The repaired machine still drifted laterally by about 5.8 at the root and 6.5 at the ball, and the ball reached a greater peak height. Applicability to narrow roads or different terrain is unverified. The native Windows win is not evidence that the ball center reached the endpoint marker or that another evaluator would agree.",
+      "supporting_pairs": 1,
+      "reason": "The failed machine closely matches the elevated, braced instability this skill addresses: its root starts at y=5.55, it uses type-9 braces and a raised contact structure, and telemetry shows it ending rolled onto its side near y=0.80 while all 24 parts remain alive. Ball delivery still times out. The permitted parts support the tested low-chassis rebuild, making it the strongest transferable repair for maintaining an upright pushing platform. However, its evidence comes from a straight track; it does not establish successful steering around this task's 180-degree curve or clearance of the final cone."
+    }
+  ]
+}

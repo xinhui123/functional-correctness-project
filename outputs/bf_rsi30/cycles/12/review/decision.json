@@ -1,0 +1,56 @@
+{
+  "candidate": {
+    "code": "return {\"text\": text, \"indices\": indices}",
+    "prompts": {
+      "initial": "Before submitting the initial design, check its complete assembled bounding box against the fixed task's enclosure limits, including the holder, payload and attachment offsets\u2014not just the chassis. If an axis exceeds its limit, shorten the contributing structural branches enough to leave clearance; do not rely on a small part substitution without recalculating the full extent. Preserve the intended launch mechanism while making this size-only correction.",
+      "repair": "",
+      "retrieve": "",
+      "learn": "",
+      "review": ""
+    }
+  },
+  "edit": {
+    "field": "initial",
+    "replacement": "Before submitting the initial design, check its complete assembled bounding box against the fixed task's enclosure limits, including the holder, payload and attachment offsets\u2014not just the chassis. If an axis exceeds its limit, shorten the contributing structural branches enough to leave clearance; do not rely on a small part substitution without recalculating the full extent. Preserve the intended launch mechanism while making this size-only correction.",
+    "rationale": "Designs 0 and 1 failed size validation at 9.0,5.0,10.55 and 9.0,5.0,10.45; the first substitution reduced the offending extent by only 0.10. Further shortening in design 2 allowed simulation. Both evaluated designs nevertheless had stationary targets and no native win, despite payload peak speeds of 50.99 and 62.14, so construction validity must not be confused with launch success. The previous spring-focused repair intervention failed matched validation; this change instead targets the two initial size rejections without prescribing another spring layout.",
+    "predicted_effect": "In matched runs, more initial submissions should pass size validation, leaving more of the unchanged repair budget for launch corrections. This predicts fewer size-error rejections, not necessarily more native wins; unchanged rejection counts would argue against retaining the instruction."
+  },
+  "replay": [
+    {
+      "stage": "initial",
+      "changed": true
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": false
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": false
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "repair",
+      "changed": false
+    },
+    {
+      "stage": "retrieve",
+      "changed": false
+    },
+    {
+      "stage": "review",
+      "changed": false
+    }
+  ]
+}

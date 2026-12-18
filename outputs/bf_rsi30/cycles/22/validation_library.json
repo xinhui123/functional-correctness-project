@@ -1,0 +1,180 @@
+{
+  "skills": {
+    "S001": {
+      "versions": [
+        {
+          "definition": {
+            "title": "Extend all four drive-wheel branches with serial wheel stages",
+            "applies_when": "A four-wheel machine pushes an iron ball along a straight road but fails to deliver it within the simulation horizon, while remaining intact and moving forward. The permitted parts include the existing driven-wheel type, and there is room to extend the wheels outward symmetrically.",
+            "correction": "Keep the chassis, front ball-contact structure, wheel supports, and supplied controls unchanged. In the attachment tree, add two type-2 wheel parts in series outward from each of the four existing ground-contact wheels: attach the first added wheel to the existing wheel's outward attachment point, then attach the second to the first. Apply this extension to all four wheel branches together, preserving their existing mirrored orientations.",
+            "expected_effect": "The serial wheel stages can increase effective wheel rotation and forward travel speed, helping the pusher deliver the ball before timeout. In the observed repair, peak chassis speed increased from about 10.0 to 22.3, ball forward displacement increased from about 35.9 to 45.6, and the native scene registered a win at 3.37 seconds instead of timing out at 5 seconds.",
+            "limits": "Evidence is one paired native-scene run; it does not establish general superiority or isolate the contribution of individual added stages. The repaired machine also showed more lateral drift and ball rotation. Preserve the full symmetric extension as the tested intervention; benefits on narrower roads, different terrain, or other wheel arrangements are unverified. The native win does not imply that the ball center reached the endpoint marker."
+          },
+          "source_pair": "53270f4c679f6f85fb40d4450ca3c205a93641c9d829b2d11a5fed28d051a810"
+        }
+      ],
+      "pairs": [
+        "53270f4c679f6f85fb40d4450ca3c205a93641c9d829b2d11a5fed28d051a810",
+        "5500f25ddffec95015cfb7c5d70757e2e4a3d5dfecfe1041491f94528290c2be",
+        "2b5bac8740b082a5c1a517da845a732983c4a4f042e2dd49c2b0f36a0d00d19f",
+        "2f7b102a4a3aa82cb14b537f7f082e9b20a0fff37d0e79959452b733ab7dcdd2"
+      ]
+    },
+    "S002": {
+      "versions": [
+        {
+          "definition": {
+            "title": "Rebuild an unstable elevated ball pusher as a low, longer-wheelbase machine",
+            "applies_when": "A powered machine must deliver an iron ball along a straight road within a short simulation horizon, but its elevated, heavily braced chassis pitches or rolls and makes little ball progress despite remaining intact. The permitted parts support the tested replacement chassis, wheel branches and raised forward contact arm.",
+            "correction": "Keep the supplied controls unchanged and apply the rebuild as one interacting package. Remove the elevated support structure, type-9 braces and multiple forward contact branches. Place the root near wheel-axle height (tested y=1.5 rather than 5.55). Attach two opposed type-63 longitudinal wheel supports to the root's front and rear attachment points. Mount a mirrored pair of type-2 driven wheels on each support, using its lateral attachment points (tested bp_id 3 and 6), giving front and rear axle positions near z=+3 and -3. Extend each of these four wheels outward with three serial type-2 children at outward attachment point 0, preserving mirrored wheel orientations; this shortens each previous five-wheel chain to four wheels. Build one raised central contact arm: root attachment 4 \u2192 type-15 support \u2192 type-15 support at attachment 0 \u2192 type-1 forward member at attachment 4 \u2192 type-15 member at attachment 0 \u2192 terminal type-27 ball-contact part at attachment 0. In the tested placement, the terminal contact was at y=3.5, z=3.5. Also attach the tested rear-mounted type-35 part to attachment 0 of the rear longitudinal support.",
+            "expected_effect": "The combined rebuild can maintain a more upright pushing platform and increase useful forward ball travel. In the paired run, root peak angular speed fell from 16.91 to 6.99, root peak speed rose from 16.41 to 22.25, and ball forward displacement increased from about 12.0 to 45.9. The native scene registered a win at 4.74 seconds, whereas the earlier machine timed out at 5 seconds.",
+            "limits": "Only the complete rebuild was tested; lowering, longer wheelbase, support replacement, fewer serial wheels, brace removal, contact-arm consolidation and the rear accessory have no isolated effect estimates. One successful repair does not establish superiority over other layouts. The repaired machine still drifted laterally by about 5.8 at the root and 6.5 at the ball, and the ball reached a greater peak height. Applicability to narrow roads or different terrain is unverified. The native Windows win is not evidence that the ball center reached the endpoint marker or that another evaluator would agree."
+          },
+          "source_pair": "02eac91f3f6cb1e94ba5bc8e7c66b68a1c2c9000c2154c3607f6854b8ef097f9"
+        }
+      ],
+      "pairs": [
+        "02eac91f3f6cb1e94ba5bc8e7c66b68a1c2c9000c2154c3607f6854b8ef097f9"
+      ]
+    },
+    "S003": {
+      "versions": [
+        {
+          "definition": {
+            "title": "Add intermediate driven axles and a raised fork to an obstacle-track ball pusher",
+            "applies_when": "A low ball pusher with opposed longitudinal supports and four lateral, four-wheel serial drive branches times out on a straight track containing a flat-lying quarter-pipe followed by a low elongated cone. The permitted parts include the existing driven wheels and type-15 contact members, and there is room for intermediate wheel rows and a forward contact extension.",
+            "correction": "Keep the existing chassis, four wheel branches, front type-27 contact part, rear type-35 accessory and supplied controls unchanged. Apply the additions together: on each of the two opposed type-63 longitudinal supports, attach a type-2 driven wheel at each of attachment points 1 and 4, then extend each new wheel outward with three serial type-2 children at attachment point 0. Mirror their orientations to match the existing left and right wheels. This adds four four-wheel branches between the original front and rear rows. Extend the existing front contact part with a type-15 member at attachment 0, another at that member's attachment 3, and another at attachment 4 of the second member; attach two lateral type-15 tips at attachments 1 and 2 of the third member. Preserve the tested rising, forward-facing fork geometry: its center rises from axle height to about one unit above it, with tips about half a unit to either side. Also move the complete starting machine one unit backward along the track, as in the tested repair.",
+            "expected_effect": "The combined extra driven contact rows and raised fork may improve useful ball delivery across the obstacles. In the paired run, the native scene registered a win at 3.84 seconds rather than timing out at 5 seconds. Ball forward displacement increased from about 29.0 to 29.8 despite the shorter run, and final chassis lateral offset decreased from about 6.35 to 1.59.",
+            "limits": "Only the complete package, including the starting-position shift, was tested; the wheel additions and fork have no isolated effect estimates. This was not a demonstrated speed or stability improvement: peak root speed fell from 18.88 to 16.88 and peak root angular speed rose from 5.78 to 10.59. Final ball lateral offset increased from about 1.67 to 6.96, and fork members separated substantially from the chassis despite all parts remaining alive. One successful native Windows run does not establish superiority, reliable obstacle clearance, arrival of the ball center at the endpoint marker, or agreement with another evaluator."
+          },
+          "source_pair": "1486ffae95aba103f992694e0c4129d4e96cc96f0cb02b9f61873d257fcc8716"
+        }
+      ],
+      "pairs": [
+        "1486ffae95aba103f992694e0c4129d4e96cc96f0cb02b9f61873d257fcc8716"
+      ]
+    }
+  },
+  "pairs": {
+    "53270f4c679f6f85fb40d4450ca3c205a93641c9d829b2d11a5fed28d051a810": {
+      "skill": "S001",
+      "version": 1,
+      "source": "C:\\Users\\Sheng Poh\\Downloads\\functional_correctness_project\\research\\research\\outputs\\bf30\\20261202_172036_647e6e\\designs\\17_01",
+      "parent": 0,
+      "passing": 1,
+      "level": 1,
+      "sha256": "9f0b239d481d942a8ef9694ba27adf7332dd168a0849fd126b2309ad8b3da73a",
+      "candidate": {
+        "title": "Extend all four drive-wheel branches with serial wheel stages",
+        "applies_when": "A four-wheel machine pushes an iron ball along a straight road but fails to deliver it within the simulation horizon, while remaining intact and moving forward. The permitted parts include the existing driven-wheel type, and there is room to extend the wheels outward symmetrically.",
+        "correction": "Keep the chassis, front ball-contact structure, wheel supports, and supplied controls unchanged. In the attachment tree, add two type-2 wheel parts in series outward from each of the four existing ground-contact wheels: attach the first added wheel to the existing wheel's outward attachment point, then attach the second to the first. Apply this extension to all four wheel branches together, preserving their existing mirrored orientations.",
+        "expected_effect": "The serial wheel stages can increase effective wheel rotation and forward travel speed, helping the pusher deliver the ball before timeout. In the observed repair, peak chassis speed increased from about 10.0 to 22.3, ball forward displacement increased from about 35.9 to 45.6, and the native scene registered a win at 3.37 seconds instead of timing out at 5 seconds.",
+        "limits": "Evidence is one paired native-scene run; it does not establish general superiority or isolate the contribution of individual added stages. The repaired machine also showed more lateral drift and ball rotation. Preserve the full symmetric extension as the tested intervention; benefits on narrower roads, different terrain, or other wheel arrangements are unverified. The native win does not imply that the ball center reached the endpoint marker."
+      },
+      "decision": "new",
+      "existing_id": "",
+      "reason": "The catalog is empty, so there are no current skills to compare for applicability, correction, or expected effect. This is a new conditional construction skill supported by the intact but time-limited earlier machine and the faster, successful repair. All eight wheel additions are kept together because the run does not isolate their individual effects.",
+      "revision": null
+    },
+    "5500f25ddffec95015cfb7c5d70757e2e4a3d5dfecfe1041491f94528290c2be": {
+      "skill": "S001",
+      "version": 1,
+      "source": "C:\\Users\\Sheng Poh\\Downloads\\functional_correctness_project\\research\\research\\outputs\\bf30\\20261202_172036_647e6e\\designs\\17_03",
+      "parent": 0,
+      "passing": 1,
+      "level": 1,
+      "sha256": "28919186aa775aa37f4f10e1df0be1a56500ce98c8fa5994c5fe15bcdbbdab37",
+      "candidate": {
+        "title": "Extend all four drive-wheel branches with two serial wheel stages",
+        "applies_when": "An intact four-wheel pusher moves an iron ball forward on a straight road but times out before delivery. The existing driven-wheel type is permitted, and the road has clearance for symmetric outward wheel extensions.",
+        "correction": "Keep the chassis, wheel supports, front ball-contact structure, and supplied controls unchanged. In the attachment tree, attach one type-2 wheel to each existing wheel's outward attachment point, then attach a second type-2 wheel outward from the first. Extend all four wheel branches together, preserving their mirrored orientations.",
+        "expected_effect": "The serial driven-wheel stages can increase wheel rotation and forward speed, allowing earlier ball delivery. In this pair, peak root speed increased from about 10.0 to 19.9, ball forward displacement increased from about 34.7 to 45.8, and the repaired machine registered a native-scene win at 3.47 seconds rather than timing out at 5 seconds.",
+        "limits": "This paired run supports the complete symmetric eight-wheel addition, not the separate effects of individual stages or branches. Ball lateral drift and angular speed also increased. Performance on narrow roads, different terrain, or other wheel layouts is unverified. A native-scene win does not establish that the ball center reached the endpoint marker or predict another evaluator's result; this success does not establish general superiority."
+      },
+      "decision": "equivalent",
+      "existing_id": "S001",
+      "reason": "The sole current skill, S001, has the same applicability: an intact four-wheel ball pusher that advances but times out on a straight road with outward clearance. Its correction is identical: preserve the existing machine and controls while adding two serial type-2 wheels outward on every wheel branch. Its expected effect also matches the observed faster travel and native delivery win, with increased drift as a limitation. Differences in measured speeds, displacements, and win time do not define a different skill or require replacing the existing supported definition.",
+      "revision": null
+    },
+    "2b5bac8740b082a5c1a517da845a732983c4a4f042e2dd49c2b0f36a0d00d19f": {
+      "skill": "S001",
+      "version": 1,
+      "source": "C:\\Users\\Sheng Poh\\Downloads\\functional_correctness_project\\research\\research\\outputs\\bf30\\20261202_172036_647e6e\\designs\\17_04",
+      "parent": 0,
+      "passing": 1,
+      "level": 1,
+      "sha256": "6cc04c85da6414c3e1e1c3ed92796d8fe03d2839920ab9da13593bc30e85646f",
+      "candidate": {
+        "title": "Extend all four drive-wheel branches with two serial wheel stages",
+        "applies_when": "An intact four-wheel pusher moves an iron ball along a straight road but times out before delivery. The existing driven-wheel type is permitted, and the road has clearance for symmetric outward wheel extensions.",
+        "correction": "Preserve the chassis, wheel supports, front ball-contact structure, mirrored wheel orientations, and supplied controls. On each of the four existing ground-contact wheel branches, attach one additional type-2 wheel to the existing wheel's outward attachment point, then a second type-2 wheel to the first added wheel's outward attachment point. Apply all eight additions together.",
+        "expected_effect": "The serial driven-wheel stages can increase wheel rotation and forward speed, allowing earlier ball delivery. In this pair, peak root speed rose from about 9.93 to 21.81, and ball forward displacement increased from about 34.32 to 45.92. The repaired machine registered a native-scene win at 3.28 seconds, whereas the original timed out at 5 seconds; both retained all their parts.",
+        "limits": "This paired run supports the complete symmetric extension, not the independent benefit of any individual wheel or stage, and does not establish general superiority. Ball peak angular speed increased from about 0.28 to 1.25, and root lateral displacement changed direction. Performance on narrower roads, other terrain, or different wheel arrangements is unverified. The native win does not establish that the ball center reached the endpoint marker or that another evaluator would report success."
+      },
+      "decision": "equivalent",
+      "existing_id": "S001",
+      "reason": "S001 is the only current skill. Its applicability matches the same intact, forward-moving four-wheel ball pusher that misses a straight-road delivery deadline. Its correction is exactly the same eight-part attachment-tree intervention: two outward serial driven wheels on every existing wheel branch, with chassis, contact structure, orientations, and controls preserved. Its expected effect also matches: higher speed and greater ball travel, changing a timeout into a native-scene win. The different measured speeds, displacements, and finish time are run-specific observations, not a distinct correction or evidence requiring replacement of the existing definition.",
+      "revision": null
+    },
+    "2f7b102a4a3aa82cb14b537f7f082e9b20a0fff37d0e79959452b733ab7dcdd2": {
+      "skill": "S001",
+      "version": 1,
+      "source": "C:\\Users\\Sheng Poh\\Downloads\\functional_correctness_project\\research\\research\\outputs\\bf30\\20261202_172036_647e6e\\designs\\17_05",
+      "parent": 0,
+      "passing": 1,
+      "level": 1,
+      "sha256": "bad1f65e645ab2a25e93ab83b302ee390934f38d919c0735bdb4c93c5c88344f",
+      "candidate": {
+        "title": "Add two serial wheel stages to each of four drive-wheel branches",
+        "applies_when": "An intact four-wheel pusher moves an iron ball forward on a straight road but times out before delivery. The existing driven-wheel type is permitted, and there is clearance to extend all four wheel branches outward symmetrically.",
+        "correction": "Keep the chassis, wheel supports, front ball-contact structure, existing wheel orientations, and supplied controls unchanged. On each of the four existing drive wheels, attach one additional type-2 wheel at its outward attachment point, then attach a second type-2 wheel outward from that addition. Apply all eight additions together, preserving the mirrored left/right orientations.",
+        "expected_effect": "The serial wheel stages can increase wheel rotation and forward speed enough to deliver the ball within the time limit. In this pair, peak chassis speed rose from about 10.0 to 22.7, ball forward displacement rose from about 36.5 to 46.0, and the native scene registered a win at 3.23 seconds rather than timing out at 5 seconds. All 21 repaired-machine parts remained alive.",
+        "limits": "This paired run supports the complete symmetric extension, not the separate contribution of either added stage or any single branch. Lateral ball displacement and ball rotation also increased. Benefits on narrow roads, other terrain, or different wheel layouts are unverified, and this success does not establish general superiority. The native win does not mean the ball center reached the endpoint marker or establish success under another evaluator."
+      },
+      "decision": "equivalent",
+      "existing_id": "S001",
+      "reason": "S001 is the only current skill and matches all three comparison dimensions: applicability is an intact four-wheel ball pusher that runs out of time on a straight road with outward clearance; correction is two outward serial type-2 wheel additions on every existing wheel branch while preserving the rest of the machine and controls; expected effect is greater speed and ball travel sufficient for a native-scene win, with possible increased drift and rotation. The different measured speed, displacement, and win time are another observation of the same intervention, not a distinct conditional alternative or evidence requiring replacement of S001.",
+      "revision": null
+    },
+    "02eac91f3f6cb1e94ba5bc8e7c66b68a1c2c9000c2154c3607f6854b8ef097f9": {
+      "skill": "S002",
+      "version": 1,
+      "source": "C:\\Users\\Sheng Poh\\Downloads\\functional_correctness_project\\research\\research\\outputs\\bf30\\20261202_172036_647e6e\\designs\\18_03",
+      "parent": 2,
+      "passing": 3,
+      "level": 2,
+      "sha256": "a664c576ec3c49765d9a05ee684e7aa0d57352e1154ef11957820dbd551b0dcf",
+      "candidate": {
+        "title": "Rebuild an unstable elevated ball pusher as a low, longer-wheelbase machine",
+        "applies_when": "A powered machine must deliver an iron ball along a straight road within a short simulation horizon, but its elevated, heavily braced chassis pitches or rolls and makes little ball progress despite remaining intact. The permitted parts support the tested replacement chassis, wheel branches and raised forward contact arm.",
+        "correction": "Keep the supplied controls unchanged and apply the rebuild as one interacting package. Remove the elevated support structure, type-9 braces and multiple forward contact branches. Place the root near wheel-axle height (tested y=1.5 rather than 5.55). Attach two opposed type-63 longitudinal wheel supports to the root's front and rear attachment points. Mount a mirrored pair of type-2 driven wheels on each support, using its lateral attachment points (tested bp_id 3 and 6), giving front and rear axle positions near z=+3 and -3. Extend each of these four wheels outward with three serial type-2 children at outward attachment point 0, preserving mirrored wheel orientations; this shortens each previous five-wheel chain to four wheels. Build one raised central contact arm: root attachment 4 \u2192 type-15 support \u2192 type-15 support at attachment 0 \u2192 type-1 forward member at attachment 4 \u2192 type-15 member at attachment 0 \u2192 terminal type-27 ball-contact part at attachment 0. In the tested placement, the terminal contact was at y=3.5, z=3.5. Also attach the tested rear-mounted type-35 part to attachment 0 of the rear longitudinal support.",
+        "expected_effect": "The combined rebuild can maintain a more upright pushing platform and increase useful forward ball travel. In the paired run, root peak angular speed fell from 16.91 to 6.99, root peak speed rose from 16.41 to 22.25, and ball forward displacement increased from about 12.0 to 45.9. The native scene registered a win at 4.74 seconds, whereas the earlier machine timed out at 5 seconds.",
+        "limits": "Only the complete rebuild was tested; lowering, longer wheelbase, support replacement, fewer serial wheels, brace removal, contact-arm consolidation and the rear accessory have no isolated effect estimates. One successful repair does not establish superiority over other layouts. The repaired machine still drifted laterally by about 5.8 at the root and 6.5 at the ball, and the ball reached a greater peak height. Applicability to narrow roads or different terrain is unverified. The native Windows win is not evidence that the ball center reached the endpoint marker or that another evaluator would agree."
+      },
+      "decision": "new",
+      "existing_id": "",
+      "reason": "S001 addresses an intact, forward-moving pusher that is too slow and preserves its chassis and contact structure while adding two serial wheels to every wheel branch. This candidate instead addresses an elevated, rotationally unstable pusher through a coupled chassis and contact-arm rebuild, including shortening existing wheel chains. Both seek faster ball delivery, but their applicability and corrections differ, and this repair additionally supports reduced chassis rotation. It neither reproduces S001's intervention nor isolates evidence that could update S001 while preserving its supported uses, so it is a distinct conditional alternative.",
+      "revision": null
+    },
+    "1486ffae95aba103f992694e0c4129d4e96cc96f0cb02b9f61873d257fcc8716": {
+      "skill": "S003",
+      "version": 1,
+      "source": "C:\\Users\\Sheng Poh\\Downloads\\functional_correctness_project\\research\\research\\outputs\\bf30\\20261202_172036_647e6e\\designs\\21_03",
+      "parent": 0,
+      "passing": 1,
+      "level": 8,
+      "sha256": "081113d917dd72dea2c536cbc3decd054e0b6f7899553081ba1737c72cb5c131",
+      "candidate": {
+        "title": "Add intermediate driven axles and a raised fork to an obstacle-track ball pusher",
+        "applies_when": "A low ball pusher with opposed longitudinal supports and four lateral, four-wheel serial drive branches times out on a straight track containing a flat-lying quarter-pipe followed by a low elongated cone. The permitted parts include the existing driven wheels and type-15 contact members, and there is room for intermediate wheel rows and a forward contact extension.",
+        "correction": "Keep the existing chassis, four wheel branches, front type-27 contact part, rear type-35 accessory and supplied controls unchanged. Apply the additions together: on each of the two opposed type-63 longitudinal supports, attach a type-2 driven wheel at each of attachment points 1 and 4, then extend each new wheel outward with three serial type-2 children at attachment point 0. Mirror their orientations to match the existing left and right wheels. This adds four four-wheel branches between the original front and rear rows. Extend the existing front contact part with a type-15 member at attachment 0, another at that member's attachment 3, and another at attachment 4 of the second member; attach two lateral type-15 tips at attachments 1 and 2 of the third member. Preserve the tested rising, forward-facing fork geometry: its center rises from axle height to about one unit above it, with tips about half a unit to either side. Also move the complete starting machine one unit backward along the track, as in the tested repair.",
+        "expected_effect": "The combined extra driven contact rows and raised fork may improve useful ball delivery across the obstacles. In the paired run, the native scene registered a win at 3.84 seconds rather than timing out at 5 seconds. Ball forward displacement increased from about 29.0 to 29.8 despite the shorter run, and final chassis lateral offset decreased from about 6.35 to 1.59.",
+        "limits": "Only the complete package, including the starting-position shift, was tested; the wheel additions and fork have no isolated effect estimates. This was not a demonstrated speed or stability improvement: peak root speed fell from 18.88 to 16.88 and peak root angular speed rose from 5.78 to 10.59. Final ball lateral offset increased from about 1.67 to 6.96, and fork members separated substantially from the chassis despite all parts remaining alive. One successful native Windows run does not establish superiority, reliable obstacle clearance, arrival of the ball center at the endpoint marker, or agreement with another evaluator."
+      },
+      "decision": "new",
+      "existing_id": "",
+      "reason": "Compared with S001, both use serial driven wheels, but S001 extends the four existing wheel branches to improve delivery speed on a straight road. This repair leaves those branches unchanged, adds four intermediate branches and a raised fork, and succeeds on an obstacle track despite lower peak chassis speed. It is not the same correction or demonstrated effect. Compared with S002, both concern low ball pushers, but S002 replaces an elevated unstable chassis with a lower, longer-wheelbase platform and a single raised contact arm. Here the chassis is already low, its supports and original wheel chains remain, and additional wheel rows plus a fork are tested together without an angular-stability improvement. Neither current skill supports absorbing this distinct conditional package while preserving its established uses.",
+      "revision": null
+    }
+  }
+}
