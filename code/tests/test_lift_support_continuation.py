@@ -1,4 +1,5 @@
 import copy
+import shutil
 from pathlib import Path
 import sys
 import tempfile
@@ -14,6 +15,15 @@ class ContinuationTest(unittest.TestCase):
         c = continuation.campaign
         a = c.a
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        # Construct a same-host transfer fixture without modifying the historical ledger
+        # or relaxing the production rejection of cross-environment continuations.
+        prior = continuation.TRANSFER
+        fixture = root/'transfer'
+        shutil.copytree(prior/'versions',fixture/'versions')
+        source = a.read(prior/'campaign.json')
+        source['host'] = {file:a.digest(file) for file in source['host']}
+        a.write(fixture/'campaign.json',source)
+        self.enterContext(patch.object(continuation,'TRANSFER',fixture))
         ledger = continuation.prepare(root)
         self.assertEqual(ledger['active'], a.read(continuation.TRANSFER / 'campaign.json')['active'])
         self.assertEqual([row['design'] for row in ledger['history']], list(range(1, 16)))

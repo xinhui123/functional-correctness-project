@@ -134,6 +134,9 @@ def load_observations():
             a = r.get("analysis")
             if not a:
                 continue
+            if task == "lift" and r.get("scene_proof",{}).get("environment") != "barren_expanse":
+                excluded["unverified_lift_scene"] += 1
+                continue
             if (a.get("category"), a.get("level")) != (task, level):
                 raise ValueError(f"Wrong archived setting at {file}")
             path = archived_path(ROOT, r.get("machine_bsg"))
@@ -153,6 +156,7 @@ def load_observations():
                 raise ValueError(f"Part count mismatch at {file}")
             y = a["max_height" if task == "lift" else "ballast_max_weight_at_threshold"]
             rows.append(dict(task=task, level=level, parts=n, geometry=key, x=x.tolist(), y=y,
+                             scene=r.get("scene_proof",{}).get("environment"),
                              lineage=file.parent.relative_to(ROOT).as_posix(), source=path.relative_to(ROOT).as_posix()))
     for job in read(BF)["jobs"]:
         if job["task"] not in [f"car/car_level{i}" for i in range(1, 5)]:

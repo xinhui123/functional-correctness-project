@@ -14,6 +14,7 @@ import shutil
 import statistics
 import traceback
 import uuid
+import benchmark_scenes as scenes
 
 import buildarena_adaptive as a
 import buildarena_adaptive_batch as batch
@@ -308,7 +309,7 @@ def run_campaign(run, game_ready=False):
     a.ensure_not_stopped(run)
     lock = a.STORE / 'gpt_matrix_runner'
     (lock / 'physics_evaluation').mkdir(parents=True, exist_ok=True)
-    with a.console.exclusive_runner(lock):
+    with a.console.exclusive_runner(lock), scenes.automatic():
         try:
             batch.check_observer()  # Reject an unavailable/running game before billing.
             import httpx

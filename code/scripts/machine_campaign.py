@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 from contextlib import ExitStack
 import math
+import os
 from pathlib import Path
 import random
 import time
@@ -14,6 +15,7 @@ import numpy as np
 import buildarena_adaptive as native
 import buildarena_game_profile as profile
 import buildarena_mcts_physics as adapter
+import benchmark_scenes as scenes
 from besiege_machine_import import keep_desktop_awake
 from machine_estimator import ROOT, build_features, car_features, digest, estimate
 from mechanism_search import TARGETS, program, shortlist
@@ -180,7 +182,10 @@ def prior_best(path, key):
         if row["setting"] != key:
             continue
         tested.add(row["design_key"])
-        out = observed(native.read(path/row["slot"]/"receipt.json"))
+        receipt = native.read(path/row["slot"]/"receipt.json")
+        if key.startswith("lift_") and receipt["job"].get("scene_proof",{}).get("environment") != scenes.BARREN:
+            continue
+        out = observed(receipt)
         if out and not out.get("flagged"):
             good.append(((out["eligible"], out["score"], -row["parts"]), row["params"]))
     if not good:
@@ -229,7 +234,8 @@ def plan(run, settings, count, seed, policy, archive, prior=None):
         data["parent"] = native.digest(prior/"plan.json")
     for key in settings:
         t, l = key.split("_")
-        training = [r for r in rows if (r["task"], r["level"]) == (t, l)]
+        training = [r for r in rows if (r["task"], r["level"]) == (t, l)
+                    and (t != "lift" or r.get("scene") == scenes.BARREN)]
         result = shortlist(t, l, max(32, 2*count), uniform_seed=seed if policy == "uniform" else None)
         data["grids"][key] = dict(configurations=result["configurations"], seconds=result["seconds"],
                                   first=result["candidates"][0])
@@ -276,6 +282,88 @@ def plan(run, settings, count, seed, policy, archive, prior=None):
     native.write(run/"plan.json", data)
     return data
 
+def clone_trial(archive, source_dir, run, slot):
+    """Copy only native inputs and re-key the telemetry. Never inherit scores or launches."""
+    r = native.read(source_dir/"receipt.json")
+    old = r["job"]
+    task, level = old["category"], old["level"]
+    environment = scenes.required_environment(task, level)
+    suffix = "_sim_1" if task == "transport" else "_sim"
+    duration = 17 if task == "support" else 10 if (task, level) == ("lift", "soft") else 30
+    if (r["status"] not in ("prepared", "scored") or not old["id"].isalnum() or
+            old["machine_name"] != old["id"]+suffix or old["duration_seconds"] != duration or
+            native.digest(old["prepared_bsg"]) != old["prepared_sha256"]):
+        raise ValueError("Incomplete or altered native input at "+str(source_dir))
+    mid = "mc"+uuid4().hex[:14]
+    work = run/slot/mid
+    work.mkdir(parents=True)
+    project = run/"machines"/f"{task}_{level}_mcts_native_0_sim"
+    sim, machine = project/"simulation"/mid, project/"machine"/mid
+    sim.mkdir(parents=True)
+    machine.mkdir(parents=True)
+    name = mid+suffix
+    job = {k:old[k] for k in ("index","category","level","parts","tracked_ids","boolean_ids",
+                              "mass_ids","duration_seconds")}
+    job.update(id=mid, machine_id=mid, directory=str(work), machine_project=str(project),
+               status="prepared", environment=environment, simulation_dir=str(sim),
+               machine_name=name, csv_path=str(sim/f"simulation_log_{name}.csv"))
+
+    def copy_input(path, dest):
+        if not path.resolve().is_relative_to(archive.resolve()):
+            raise ValueError("Archived input outside the source campaign.")
+        out = dest/path.name.replace(old["id"],mid)
+        content = path.read_bytes().replace(old["id"].encode(),mid.encode())
+        with out.open("xb") as stream:
+            stream.write(content)
+        return str(out)
+
+    for key in ("machine_bsg","machine_json","prepared_bsg"):
+        job[key] = copy_input(Path(old[key]), sim if key=="prepared_bsg" else machine)
+    for file in (old["machine_name"]+".json","block_id_"+old["machine_name"]+".json"):
+        copy_input(Path(old["simulation_dir"])/file, sim)
+    for file in ("instrumented.lua","original.lua","design.json"):
+        copy_input(Path(old["directory"])/file, work)
+    if task == "transport":
+        if not old["control_validated"]:
+            raise ValueError("Unvalidated Transport controls.")
+        job.update(control_path=copy_input(Path(old["control_path"]),work),control_validated=True)
+    job["prepared_sha256"] = native.digest(job["prepared_bsg"])
+    origin = dict(id=old["id"], sha256=old["prepared_sha256"], environment=old["environment"])
+    if task == "lift" and "analysis" in old:
+        origin["max_height"] = old["analysis"]["max_height"]
+    fresh = dict(status="prepared", job=job, design_key=r["design_key"],
+                 tracking_seed=r["tracking_seed"], reference=origin)
+    native.write(run/slot/"receipt.json", fresh)
+    return fresh
+
+
+def retest(source, run):
+    """Clone scored Lift inputs only. Preserve every block GUID, key, strength and sampled ID."""
+    source, run = source.resolve(), run.resolve()
+    previous = verified(source)
+    entries = [r for r in previous["entries"] if "skip" not in r and r["setting"].startswith("lift_")]
+    if not entries:
+        raise ValueError("No eligible Lift entries to retest.")
+    run.mkdir(parents=True, exist_ok=False)
+    request = dict(previous["request"], replay_of=str(source), parent_sha256=native.digest(source/"plan.json"),
+                   settings=sorted({e["setting"] for e in entries}), environment=scenes.BARREN)
+    native.write(run/"request.json", request)
+    data = dict(request=request, entries=[], diagnostic_coverage_seed=previous.get("diagnostic_coverage_seed"))
+    for row in entries:
+        slot = row["slot"]
+        r = native.read(source/slot/"receipt.json")
+        old = r["job"]
+        if r["status"] != "scored" or not old["id"].isalnum() or old["duration_seconds"] != 30:
+            raise ValueError(f"{slot} requires a completed 30 s Lift reference.")
+        fresh = clone_trial(source, source/slot, run, slot)
+        job, origin = fresh["job"], fresh["reference"]
+        data["entries"].append(dict(row, raw=Path(job["machine_bsg"]).relative_to(run).as_posix(),
+                                    prepared_sha256=job["prepared_sha256"], reference=origin,
+                                    ranking=dict(use="paired replay only")))
+    native.write(run/"plan.json", data)
+    return verified(run)
+
+
 def verified(run):
     data = native.read(run/"plan.json")
     if data["request"]["sources"] != native.sources():
@@ -290,6 +378,14 @@ def verified(run):
                 or job["parts"] != row["parts"] or job["prepared_sha256"] != row["prepared_sha256"]
                 or native.digest(job["prepared_bsg"]) != row["prepared_sha256"]):
             raise ValueError("Receipt or export mismatch in "+row["slot"])
+        if "replay_of" in data["request"]:
+            import hashlib
+            origin = row["reference"]
+            restored = Path(job["prepared_bsg"]).read_bytes().replace(job["id"].encode(),origin["id"].encode())
+            if (origin != r["reference"] or job["id"] == origin["id"] or
+                    hashlib.sha256(restored).hexdigest()!=origin["sha256"] or
+                    job["environment"]!=scenes.BARREN or job["tracked_ids"]!=row["tracking"]["tracked"]):
+                raise ValueError("Replay no longer matches the source in "+row["slot"])
         raw = run/row["raw"]
         if job["category"] == "movement":
             geometry = car_features(job["program"])[0]
@@ -311,6 +407,12 @@ def status(run):
         name = row["setting"]
         entry = dict(slot=row["slot"], setting=name, arm=row["arm"], parts=row["parts"],
                      status=r["status"], outcome=observed(r))
+        if "reference" in row:
+            entry["old_editor_height_m"] = row["reference"]["max_height"]
+            proof = r['job'].get('scene_proof',{})
+            entry["verified_scene"] = proof.get("observed",{}).get("name")
+            if entry['outcome'] and entry["verified_scene"]=='BARREN EXPANSE':
+                entry['change_m'] = round(entry['outcome']['score']-entry['old_editor_height_m'],2)
         if "tracking" in row:
             entry["coverage_possible"] = row["tracking"]["activation_coverage_possible"]
         if name in TARGETS:
@@ -351,8 +453,15 @@ def run_trials(run, suite, slots=None):
         selected = [row for row in selected if row["slot"] in slots]
     if not selected:
         raise ValueError("No candidates for this suite.")
+    if suite == "buildarena":
+        for row in selected:
+            saved = native.read(run/row['slot']/'receipt.json')
+            if saved['status']=='prepared':
+                scenes.check_job(saved['job'])
     (run/"physics_evaluation").mkdir(exist_ok=True)
-    with native.console.exclusive_runner(run), ExitStack() as stack:
+    mixed = suite == "buildarena" and len({scenes.target(scenes.required_environment(
+        *row["setting"].split("_"))) for row in selected}) > 1
+    with native.console.exclusive_runner(run), scenes.automatic(mixed), ExitStack() as stack:
         active = None
 
         def game():
@@ -398,8 +507,10 @@ def main():
     sub = parser.add_subparsers(dest="mode", required=True)
     make = sub.add_parser("plan", help="Offline grid, shortlist and native export")
     check = sub.add_parser("status", help="Offline checks and score summary")
+    replay = sub.add_parser("retest", help="Prepare a fresh Barren Expanse replay of a scored Lift campaign")
+    replay.add_argument("source", type=Path)
     live = sub.add_parser("run", help="Foreground user-observed physics, no paid model requests")
-    for p in (make, check, live):
+    for p in (make, check, live, replay):
         p.add_argument("directory", type=Path)
     make.add_argument("--settings", choices=SETTINGS, nargs="+", default=DEFAULT)
     make.add_argument("--count", type=int, default=2)
@@ -409,15 +520,27 @@ def main():
     make.add_argument("--refine", type=Path, help="Use measured incumbents from this prior plan")
     live.add_argument("--suite", choices=("buildarena", "besiegefield"), required=True)
     live.add_argument("--slots", nargs="+")
+    live.add_argument("--auto-scenes", action="store_true",
+                      help="Allow switching stopped local scenes. Save any work first.")
+    live.add_argument("--require-paper-build", action="store_true",
+                      help="Block BuildArena trials unless the runtime reports 1.75 build 23370.")
     args = parser.parse_args()
     run = args.directory.resolve()
     if args.mode == "plan":
         plan(run, args.settings, args.count, args.seed, args.policy, args.archive, args.refine)
         status(run)
+    elif args.mode == "retest":
+        retest(args.source, run)
+        status(run)
     elif args.mode == "status":
         status(run)
     else:
-        run_trials(run, args.suite, args.slots)
+        if args.require_paper_build:
+            if args.suite != 'buildarena':
+                parser.error('--require-paper-build is specific to BuildArena.')
+            os.environ["BUILDARENA_REQUIRE_PAPER_BUILD"] = "1"
+        with scenes.automatic(args.auto_scenes):
+            run_trials(run, args.suite, args.slots)
 
 
 if __name__ == "__main__":

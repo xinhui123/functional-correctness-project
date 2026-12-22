@@ -16,15 +16,16 @@ import traceback
 import xml.etree.ElementTree as ET
 
 import evaluate_one_shot_matrix as physics
+import benchmark_scenes as scenes
 
-ENVIRONMENTS = ('support_soft', 'support_medium', 'support_hard', 'flat')
+ENVIRONMENTS = (*scenes.SUPPORT, scenes.BARREN)
 STOP_NAME = 'STOP_PHYSICS'
 # Measured using the game's Level Editor loader on 2026-11-05, 1707x1067.
 # Kept outside upstream config.py so the frozen baseline source is unchanged.
 LEVEL_POSITIONS = dict(POS_LEVEL_EDITOR=(54/1707,189/1067),
                        POS_LEVEL_OPEN=(102/1707,248/1067),
                        POS_LEVEL_CLOSE=(310/1707,175/1067))
-ALL_ENVIRONMENT_ORDER = ('support_hard','support_soft','support_medium','flat')
+ALL_ENVIRONMENT_ORDER = ('support_hard','support_soft','support_medium',scenes.BARREN)
 
 
 def evaluation_path(run):
@@ -43,10 +44,11 @@ def selected_records(evaluation, environment, *, task='all', model='all', identi
             if not records and not any(r['id']==identifier and r['status']=='evaluated' for r in evaluation['records']):
                 raise ValueError('Unknown or untestable design ID: '+identifier)
         return records[:limit] if limit else records
-    expected = 'matrix_flat' if environment == 'flat' else environment
+    expected = environment
     records = []
     for record in evaluation['records']:
-        if record.get('environment') != expected:
+        if record.get('environment') != expected and not (
+                expected == scenes.BARREN and record.get('environment') == 'matrix_flat'):
             continue
         if task != 'all' and record['category'] != task:
             continue
@@ -85,6 +87,8 @@ def install(run):
         if not destination.is_dir():
             raise FileNotFoundError(f'Expected standalone game folder: {destination}')
         for source in (run / 'physics_evaluation' / src_name).iterdir():
+            if src_name == 'prepared_levels' and source.stem not in scenes.SUPPORT:
+                continue
             if not source.is_file():
                 continue
             target = destination / source.name
@@ -260,6 +264,11 @@ def level_load_logged(log_path, offset, name):
     return bool(loads and loads[-1] == f'Load level: {name}.blv'.encode())
 
 
+def scene_bridge(game):
+    from adaptive_game import ObserverBridge
+    return ObserverBridge(directory=Path(game.config.GAME_ROOT)/'Besiege_Data/Mods/BuildArenaObserver/bridge')
+
+
 def load_level(game, environment, run):
     """Start from stopped physics, Lua hidden, Level Editor panel closed.
 
@@ -268,7 +277,15 @@ def load_level(game, environment, run):
     """
     if environment not in ENVIRONMENTS:
         raise ValueError('Select one concrete environment to load.')
-    name = 'matrix_flat' if environment == 'flat' else environment
+    if environment in (*scenes.SUPPORT, scenes.BARREN):
+        scenes.ensure_scene(scene_bridge(game), environment)
+        if environment == scenes.BARREN:
+            return
+        scenes.asset(environment, game.config.GAME_ROOT, install=True)
+    elif os.environ.get('BUILDARENA_AUTO_SCENES')=='1':
+        # BesiegeField loads its own authored BLV and validates it in its native monitor.
+        scenes.ensure_scene(scene_bridge(game), 'editor')
+    name = environment
     directory = run / 'physics_evaluation/level_logs'
     directory.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
@@ -329,6 +346,7 @@ def play_one(game, record, run):
         game.click('POS_SET_GROUND')
     game.screenshot(target / 'before.png')
     game.click('POS_EMPTY_SPACE')
+    scenes.verify(scene_bridge(game).command('ping'), record, game.config.GAME_ROOT, run)
     game.keys('ctrl', 'l')
     game.click('POS_START_SIMU')
     sim_started = time.monotonic()
@@ -384,9 +402,9 @@ def play_one(game, record, run):
 
 def run_tests(run, args):
     if not args.game_ready:
-        raise ValueError('Load the matching level, STOP physics, hide Lua, set speed 100%, enable Free Build Mode, then supply --game-ready.')
+        raise ValueError('Save your work, stop physics, hide Lua, set speed 100%, enable Free Build, then supply --game-ready.')
     if not args.environment:
-        raise ValueError('Run requires --environment; levels are selected manually in Besiege.')
+        raise ValueError('Run requires --environment. Use all for automatic scene and level changes.')
     evaluation = physics.read(evaluation_path(run))
     records = selected_records(evaluation, args.environment, task=args.task, model=args.model,
                                identifier=args.id, limit=args.limit, retry=args.retry)
@@ -396,6 +414,8 @@ def run_tests(run, args):
         print(f"  {r['id']}: {r['machine_name']}, {r['duration_seconds']}s simulated, {r['parts']} parts", flush=True)
     if not records:
         print('Nothing pending for these filters. Completed valid tests are skipped.'); return
+    for record in records:
+        scenes.check_job(record)
     stop_path = run / 'physics_evaluation' / STOP_NAME
     if stop_path.exists():
         raise RuntimeError('STOP_PHYSICS exists. Use clear-stop after resetting the game to resume.')
@@ -411,15 +431,11 @@ def run_tests(run, args):
             for seconds in range(3,0,-1):
                 print(f'  {seconds}...', flush=True); time.sleep(1)
             game = ForegroundGame()
-            current_environment = None
-            auto_levels = args.load_level or args.environment == 'all'
             for number, record in enumerate(records,1):
                 if stop_path.exists():
                     print('Stop requested: no more designs will be started.', flush=True); break
-                environment = 'flat' if record['environment']=='matrix_flat' else record['environment']
-                if auto_levels and environment != current_environment:
-                    load_level(game,environment,run)
-                    current_environment = environment
+                environment = scenes.check_job(record)
+                load_level(game,environment,run)
                 print(f"TEST {number}/{len(records)}: {record['id']} BEGIN", flush=True)
                 mark(run, record['id'], status='running', live_started=datetime.now().astimezone().isoformat())
                 try:
@@ -451,13 +467,17 @@ def main():
     p.add_argument('--limit', type=int, default=0)
     p.add_argument('--retry', action='store_true')
     p.add_argument('--game-ready', action='store_true')
+    p.add_argument('--auto-scenes', action='store_true', help='Route from the local menu or a stopped scene. Implied by --environment all.')
     p.add_argument('--load-level', action='store_true', help='Load the selected local level before testing; implied by environment=all.')
     a = p.parse_args()
     if a.limit < 0: p.error('--limit must be nonnegative')
     run = a.run_dir.resolve()
-    if a.stage == 'prepare': install(run)
-    elif a.stage == 'run': run_tests(run, a)
-    elif a.stage == 'load-level': load_level_only(run,a)
+    if a.stage in ('prepare','run','load-level'):
+        import buildarena_game_profile as profile
+        with profile.use(profile.LOCAL_CONFIG), scenes.automatic(a.auto_scenes or a.environment == 'all'):
+            if a.stage == 'prepare': install(run)
+            elif a.stage == 'run': run_tests(run, a)
+            else: load_level_only(run,a)
     elif a.stage == 'report': physics.report(run)
     elif a.stage == 'status':
         e = physics.read(evaluation_path(run))
@@ -465,8 +485,8 @@ def main():
         for r in e['records']:
             counts[r['status']] = counts.get(r['status'],0)+1
         print('Live record states:', json.dumps(counts, indent=2))
-        for env in ENVIRONMENTS:
-            rs = [r for r in e['records'] if r.get('environment') == ('matrix_flat' if env=='flat' else env)]
+        for env in (*ENVIRONMENTS, 'matrix_flat'):
+            rs = [r for r in e['records'] if r.get('environment') == env]
             print(env, dict(evaluated=sum(r['status']=='evaluated' for r in rs), total=len(rs),
                             errors=[r['id'] for r in rs if r['status'] not in ('prepared','evaluated')]))
         active = run / 'physics_evaluation/active_runner.json'

@@ -16,6 +16,7 @@ import json
 import math
 import os
 from pathlib import Path
+from benchmark_scenes import required_environment
 import random
 import re
 import shutil
@@ -191,26 +192,22 @@ def prepare(run):
                      prepared_bsg=str(bsg), prepared_sha256=sha(bsg), original_prepared_bsg=str(original),
                      machine_name=name, duration_seconds=duration, parts=len(load_block_data(directory / ('block_id_' + name + '.json'))),
                      tracked_ids=tracked, boolean_ids=bool_ids, mass_ids=mass_ids, tracking_seed=seed,
-                     environment='support_' + level if cat == 'support' else 'matrix_flat',
+                     environment=required_environment(cat, level),
                      csv_path=str(directory / ('simulation_log_' + name + '.csv')))
         except Exception:
             r.update(status='preparation_error', error=traceback.format_exc())
         records.append(r)
         print(r['id'], r['status'], flush=True)
-    # Same supplied support terrain/settings with the obstacles removed provides
-    # a normal-gravity, unbounded, flat sandbox for Transport and Lift.
+    # Only Support uses custom levels. Playground is a built-in scene.
     levels = target / 'prepared_levels'
     levels.mkdir(exist_ok=True)
     for level in LEVELS:
         shutil.copyfile(BASE / 'asset' / ('support_' + level + '.blv'), levels / ('support_' + level + '.blv'))
-    flat = ET.parse(BASE / 'asset/support_hard.blv')
-    flat.find('Objects').clear()
-    flat.write(levels / 'matrix_flat.blv', encoding='utf-8', xml_declaration=True)
     evaluation = dict(schema='buildarena-matrix-physics-v1', source_run=str(run), records=records,
                       api_calls=0, game_version='standalone 1.90-25333', paper_game_version='Steam 1.75 build 23370',
                       created=datetime.now().astimezone().isoformat(),
                       instrumentation='Original per-task preprocess/scorers, deterministic lift tracking seed; original 25 Hz data buffered in Lua and dumped once at fixed simulation horizon; timestamps .01s. No change to construction, ballast ramp or scheduled controls within the scored horizon.',
-                      flat_environment='Original support level settings with Objects cleared; normal gravity, no obstacles, bounds disabled.',
+                      flat_environment='Playground > Barren Expanse, verified in Unity before launch.',
                       cleanup='No Delete UI action; opening next prepared saved machine replaces the current test.')
     write(ep, evaluation)
     report(run, evaluation)

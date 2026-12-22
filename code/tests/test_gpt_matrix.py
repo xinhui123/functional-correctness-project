@@ -168,7 +168,7 @@ class TaskAdapterTests(unittest.TestCase):
                         cm=a.read(child/'manifest.json');rev=cm['revisions'][0]
                         self.assertEqual(rev['status'],'prepared',rev.get('error'))
                         self.assertEqual(cm['max_jev_requests'],0);self.assertIsNone(cm['jev_model'])
-                        self.assertEqual(rev['environment'],'support_'+level if task=='support' else 'matrix_flat')
+                        self.assertEqual(rev['environment'],'support_'+level if task=='support' else 'barren_expanse')
                         self.assertTrue(Path(rev['prepared_bsg']).exists())
                         self.assertTrue(rev['tracked_ids'] or rev['mass_ids'])
                         lua=Path(rev['directory'],'instrumented.lua').read_text()

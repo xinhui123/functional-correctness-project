@@ -148,6 +148,14 @@ class CarGame(native.AdaptiveGame):
             console.load_level(self.game, environment, self.run)
         self.loaded_environment = environment
 
+    def verify_scene(self, revision, reply):
+        # This older Car pilot shares the observer, but has its own competition level.
+        scene = native.scenes.state(reply)
+        if (not native.scenes.matches(scene, 'editor') or
+                revision['environment'] != self.manifest['task']['level_name']):
+            raise RuntimeError('Expected the BesiegeField Car pilot in the local Level Editor.')
+        native.scenes.check_entities(scene,Path(self.manifest['prepared_level']))
+
     def load(self, revision):
         self.check_stop()
         self.bridge.command('release')
@@ -155,8 +163,7 @@ class CarGame(native.AdaptiveGame):
             raise ValueError('Prepared candidate changed.')
         destination = Path(self.manifest['game_root']) / 'Besiege_Data/SavedMachines' / Path(revision['prepared_bsg']).name
         native.copy_new(revision['prepared_bsg'], destination)
-        if self.loaded_environment != revision['environment']:
-            self.level(revision['environment'])
+        self.level(revision['environment'])
         self.game.click('POS_OPEN_FOLDER')
         time.sleep(1)
         self.game.click('POS_ENTER_NAME')

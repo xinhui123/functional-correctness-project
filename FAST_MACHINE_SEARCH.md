@@ -1,6 +1,33 @@
 # Fast machine search and independent reproduction
 
-**Status on 17 December 2026** — The native builders accepted the machines. No new game scores have been observed. The screenshot reports historical bests. It supplies neither the machines nor search traces, so the test here is whether independent designs can equal or exceed those values locally. It cannot establish the colleague’s code, compute budget or success rate.
+**Updated 21 December 2026.** Six of our eight first Lift flights reversed sharply near the Level Editor ceiling. Keep the original scores as editor observations. Use the fresh `sky1` campaign to repeat the same inputs in Playground. The [two-benchmark audit](reports/environment_audit_20261221/README.md) covers installation, data checks and build differences.
+
+## Run all three BuildArena tasks together
+
+Save any work before starting. Use the calibrated fullscreen layout with Lua Scripting and BuildArena Observer enabled. Leave speed at 100%, physics modifiers off and Lua hidden. From the repository directory the command below runs all nine prepared inputs. Keep the desktop available during the run. Estimated API cost is USD 0.
+
+```powershell
+& .\baseline\BuildArena\.venv\Scripts\python.exe -B .\code\scripts\buildarena_suite.py run outputs/fast/all1 --start
+```
+
+With `--start`, the runner reuses a stopped Besiege session if its observer returns the required scene data. If an old observer is loaded, save and exit the game completely when prompted. The runner waits up to five minutes, backs up and updates the mod after exit, and opens the game automatically. Returning to the main menu leaves the old observer loaded. If Besiege is already closed, setup starts immediately.
+
+| Order | Task | Required scene | Trials |
+|---|---|---|---|
+| 1 | Lift | Playground → Barren Expanse | L1, L2, L3 |
+| 2 | Transport | Stay in Barren Expanse | L1, L2, L3 |
+| 3 | Support | Switch to local Level Editor and load the corresponding `.blv` for each gap | 5, 10, 20 |
+
+The [input list](code/configs/buildarena_replay.json) includes fast-search Lift `lm0` and `lh3`, plus Support `ss0`, `sm0` and `sh0`. Lift L1 and all three Transport designs come from previous search trials. This is a routing and replay batch, with one saved input per setting. It does not generate new designs or estimate success rates. The nine trials total 211 simulated seconds. Loading, rendering and scoring add wall time.
+
+- For an optional stopped round trip, use `check-scenes --start` in place of `run outputs/fast/all1 --start`. It checks Barren → editor → Barren and writes `outputs/last_scene_check.json` without arming the observer or starting physics. Leave the game open and omit `--start` on the subsequent run.
+- With observer 1.2.1 already installed and Besiege open at its main menu or in either stopped local scene, omit `--start`. Save any edits first. A stale observer, running simulation, unsaved level, wrong scene, altered export, wrong cannon strengths or inconsistent Support entities halts the measurement. The runner waits for three matching responses after a transition. It never substitutes an empty editor level for Playground.
+- Run the same command again to resume. Completed slots are skipped. A charged launch without a complete trace stops for inspection. Create `outputs/fast/all1/STOP` to request a stop. Use `status outputs/fast/all1` to check receipts offline. Evidence goes in `physics_evaluation/scenes` and the summary in `status.json`.
+- To prepare another batch, use `plan outputs/fast/all2 --inputs my_inputs.json` and then `run outputs/fast/all2`. Copy the list format above. Provide native search receipts relative to the repository, with at least one per task. Repeated entries make independent trials. The planner preserves exported controls, tracking seeds and block IDs, gives each trial a new telemetry ID, and checks the original file hash after reversing that change.
+- The local game is 1.90-25333. This matches the intended scene routing but the historical build differs. Add `--require-paper-build` to block launches unless the game reports 1.75-23370. The [archived trace check](reports/environment_audit_20261221/suite_recovery.json) compares scoring only. It uses two previously scored controls in place of the unmeasured Support L1 and L2 designs.
+- For other batch drivers, `test_buildarena_matrix.ps1 -Stage Run -Environment all`, mixed fast-search runs, and fresh GPT and MCTS matrices now request scene changes automatically. The GPT matrix still makes paid model calls. Earlier editor-only receipts cannot be relabeled as Barren results.
+
+**BesiegeField uses a separate protocol.** All 30 catalogued tasks across eight families have their own [authored levels](reports/environment_audit_20261221/levels.csv). The Windows runner uses the local Level Editor and checks the scene against the level data. This includes BesiegeField Lift and Catapult. Empty Barren Expanse would omit objects, obstacles or triggers. Treat flat-ground catapult demonstrations separately.
 
 ## What to measure first
 
@@ -20,33 +47,34 @@ The BesiegeField demonstration covers Movement L1–4 with two automatically pow
 
 ## Run the prepared comparisons
 
-Use the calibrated foreground Besiege editor with physics stopped, an unlocked desktop and the corresponding observer enabled. Local calibration and the Lua, BuildArena Observer and BesiegeField Monitor files were present. This check does not establish a live monitor connection. Keep the game in the foreground during each command. Each invocation is a separate user-observed run. No API key or model call is needed. Estimated API cost is USD 0.
+Update the observer once with Besiege closed using the [installation steps](reports/environment_audit_20261221/README.md#retest). Use the calibrated fullscreen layout, stopped physics, 100% speed, no dialogs and Lua hidden. Save work before enabling automatic scene changes. Lift and Transport require Playground → Barren Expanse. Support and BesiegeField use their own levels in the local Level Editor. Enable the BesiegeField Monitor for those tasks. Estimated API cost is USD 0.
 
 ```powershell
 Set-Location 'C:\Users\Sheng Poh\Downloads\functional_correctness_project\research\research'
 $py = '.\baseline\BuildArena\.venv\Scripts\python.exe'
 $search = '.\code\scripts\machine_campaign.py'
 
-# Six bridges. Start with just sh0 sh1 for the 20-unit span.
-& $py -B $search run outputs/fast/r1 --suite buildarena --slots sh0 sh1 sm0 sm1 ss0 ss1
+# Highest archived Hard design first, followed by the other seven paired flights.
+& $py -B $search run outputs/fast/sky1 --suite buildarena --slots lh3 --auto-scenes
+& $py -B $search run outputs/fast/sky1 --suite buildarena --auto-scenes
 
-# Eight flights in the coverage diagnostic, including opposite tilts.
-& $py -B $search run outputs/fast/flight --suite buildarena
+# Separate fixed seed without a visibility requirement. Keep all outcomes and flags.
+& $py -B $search run outputs/fast/sky17 --suite buildarena --auto-scenes
 
-# Original four unconditioned flights. Keep all outcomes and flags.
-& $py -B $search run outputs/fast/r1 --suite buildarena --slots lh0 lh1 lm0 lm1
+# Four pending bridges. The two Hard slots are archived.
+& $py -B $search run outputs/fast/r1 --suite buildarena --slots sm0 sm1 ss0 ss1 --auto-scenes
 
 # BesiegeField Movement L1, then L2 through L4.
 & $py -B $search run outputs/fast/r1 --suite besiegefield
 & $py -B $search run outputs/fast/cars --suite besiegefield
 ```
 
-Each slot costs one physical test. The full list has 26 tests. Use `--slots` to run subsets. A file named `STOP` inside a plan directory requests a stop. Rerunning a command skips completed slots. A charged BuildArena launch only resumes from its existing trace. An interrupted BesiegeField slot stays pending for inspection. The runner refuses to reissue it automatically.
+Each slot costs one physical test. Use `--slots` to run subsets. A file named `STOP` inside a plan directory requests a stop. Rerunning a command skips completed slots. A charged BuildArena launch only resumes from its existing trace. An interrupted BesiegeField slot stays pending for inspection. The runner refuses to reissue it automatically. Add `--require-paper-build` to a BuildArena run to enforce the historical version. The current Windows 1.90 build will be rejected in that mode.
 
 Use the following offline command after any batch. Change the directory to inspect a different plan.
 
 ```powershell
-& $py -B $search status outputs/fast/r1
+& $py -B $search status outputs/fast/sky1
 ```
 
 Each directory contains `plan.json` with relative export paths in `raw`, and `status.json` with current measurements. Each slot has a `receipt.json` with the original build, prepared file hash, analysis and capture location. For example, [the L3 bridge](outputs/fast/r1/machines/support_hard_mcts_native_0_sim/machine/mc3e2f3cd308eb48/mc3e2f3cd308eb48.bsg) is the bare blueprint. The runner loads a separate, instrumented machine with the benchmark ballast or controls. Loading the raw file alone will not reproduce the measurement.

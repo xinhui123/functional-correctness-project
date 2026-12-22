@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"scripts"))
@@ -43,6 +43,98 @@ class BlueprintTests(unittest.TestCase):
 
     def test_transforms_and_braces_match_the_source_exactly(self):
         self.check_geometry(self.run, self.r, 44)
+
+    def test_sandbox_preserves_every_setting_except_unique_telemetry_id(self):
+        for name, target in (("chiral", 9004.7), ("xbrace", 9444.3)):
+            source = fixture_receipt(name)
+            old_run = self.run.parent/("old_"+name)
+            new_run = self.run.parent/("new_"+name)
+            old = replay.prepare(old_run, source)
+            new = replay.prepare(new_run, source, replay.BARREN)
+            self.assertEqual(new["declared_target_m"], target)
+            self.assertEqual(old["samples"], new["samples"])
+            a, b = old["job"], new["job"]
+            self.assertNotEqual(a["id"], b["id"])
+            original = Path(a["prepared_bsg"]).read_bytes()
+            new_bytes = Path(b["prepared_bsg"]).read_bytes()
+            self.assertEqual(original.replace(a["id"].encode(), b["id"].encode()), new_bytes)
+            with self.assertRaises(ValueError):
+                replay.verified(new_run, replay.EDITOR)
+            with self.assertRaises(ValueError):
+                replay.prepare(old_run, source, replay.BARREN)
+
+    @patch.object(replay, "editor_panel_visible", return_value=False)
+    def test_sandbox_never_reloads_editor_even_on_retry(self, panel):
+        adapter = replay.BarrenGame.__new__(replay.BarrenGame)
+        adapter.bridge = Mock()
+        adapter.bridge.command.return_value = dict(simulating='false',scene=dict(name='BARREN EXPANSE',editor=False,ready=True,dirty=False))
+        adapter.run = self.run
+        adapter.game = Mock()
+        with patch.object(replay.PhysicsGame, "level", side_effect=AssertionError("Editor load")):
+            for attempt in range(2):
+                adapter.loaded_environment = None
+                adapter.level(replay.BARREN)
+                self.assertEqual(adapter.loaded_environment, replay.BARREN)
+            with self.assertRaises(ValueError):
+                adapter.level(replay.EDITOR)
+        self.assertEqual(adapter.game.screenshot.call_count, 2)
+        self.assertEqual(panel.call_count, 2)
+        adapter.game.click.assert_not_called()
+
+    def test_editor_screen_stops_before_import(self):
+        adapter = replay.BarrenGame.__new__(replay.BarrenGame)
+        adapter.bridge = Mock()
+        adapter.bridge.command.return_value = dict(simulating='false',scene=dict(name='BARREN EXPANSE',editor=False,ready=True,dirty=False))
+        adapter.run = self.run
+        adapter.loaded_environment = None
+        adapter.game = Mock()
+        with patch.object(replay, "editor_panel_visible", return_value=True):
+            with self.assertRaisesRegex(RuntimeError, "LEVEL EDITOR detected"):
+                adapter.level(replay.BARREN)
+        self.assertIsNone(adapter.loaded_environment)
+        adapter.game.click.assert_not_called()
+
+    def test_recorded_editor_screens_and_playground_menu(self):
+        old = replay.ROOT / "outputs/fast/barren"
+        for name in ("chiral", "xbrace"):
+            shots = list((old / name / "physics_evaluation").glob("selected_scene_*.png"))
+            if not shots:
+                self.skipTest("Archived editor screen unavailable.")
+            self.assertTrue(replay.editor_panel_visible(shots[0]))
+        self.assertFalse(replay.editor_panel_visible(replay.ROOT / "baseline/BuildArena/asset/sandbox.png"))
+
+    def test_pair_directory_isolated_and_reusable(self):
+        target = self.run.parent / "new-pair"
+        argv = ["replay", "prepare", "--scene", "barren", "--design", "both", "--directory", str(target)]
+        with patch.object(sys, "argv", argv), patch.object(replay, "report"):
+            replay.main()
+            saved = [(target / name / "receipt.json").read_bytes() for name in replay.DESIGNS]
+            self.assertNotEqual(saved[0], saved[1])
+            replay.main()
+            self.assertEqual(saved, [(target / name / "receipt.json").read_bytes() for name in replay.DESIGNS])
+            argv[1] = "run"
+            with patch.object(replay, "execute") as execute:
+                replay.main()
+            self.assertEqual([c.args for c in execute.call_args_list],
+                             [((target / name).resolve(), replay.BARREN) for name in replay.DESIGNS])
+
+    def test_sandbox_scoring_recovers_one_flight_without_starting_another(self):
+        folder = self.run.parent/"barren"
+        r = replay.prepare(folder, fixture_receipt(), replay.BARREN)
+        raw = folder/"capture.txt"
+        raw.write_text(sample_log(r), encoding="utf-8")
+        def finish(job, commit):
+            self.assertEqual(job["environment"], replay.BARREN)
+            commit(str(raw))
+        with patch.object(replay.profile, "use", return_value=nullcontext()), \
+                patch.object(replay, "keep_desktop_awake", return_value=nullcontext()), \
+                patch.object(replay, "PhysicsGame", side_effect=AssertionError("Editor")), \
+                patch.object(replay, "BarrenGame") as sandbox:
+            sandbox.return_value.__enter__.return_value.measure.side_effect = finish
+            result = replay.execute(folder, replay.BARREN)
+            self.assertEqual(result["status"], "scored")
+            self.assertEqual(replay.execute(folder, replay.BARREN)["raw_sha256"], result["raw_sha256"])
+            sandbox.assert_called_once()
 
     def check_geometry(self, folder, receipt, count):
         before = ET.parse(folder/"source.bsg")
@@ -100,7 +192,8 @@ class BlueprintTests(unittest.TestCase):
                 patch.object(replay, "report"):
             replay.main()
         self.assertEqual([c.args[0] for c in execute.call_args_list],
-                         [replay.DESIGNS[name][0] for name in ("chiral", "xbrace")])
+                         [replay.DESIGNS[name][0].parent / "verified_sky" / name for name in ("chiral", "xbrace")])
+        self.assertTrue(all(c.args[1] == replay.BARREN for c in execute.call_args_list))
 
     def test_altered_source_and_prepared_machine_rejected(self):
         with self.assertRaises(ValueError):

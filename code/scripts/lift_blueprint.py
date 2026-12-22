@@ -32,9 +32,58 @@ DESIGNS = {
 }
 # These are comparison values, never measurements from our replay.
 TARGETS = {SHA: TARGET, XBRACE_SHA: 9444.0}
+EDITOR = "matrix_flat"
+BARREN = "barren_expanse"
+SCENES = {"editor": EDITOR, "barren": BARREN}
 SEEDS = (63, 17)
 SECONDS = 30
 HZ = 25
+
+
+def reference_height(digest, scene):
+    # Older receipts used the rounded value in the filename. Preserve them.
+    if scene not in SCENES.values():
+        raise ValueError("Unknown replay scene.")
+    return 9444.3 if scene == BARREN and digest == XBRACE_SHA else TARGETS[digest]
+
+
+def editor_panel_visible(screen):
+    """Recognize the open English LEVEL EDITOR panel. Absence cannot identify a sandbox."""
+    from PIL import Image
+
+    with Image.open(screen) as image:
+        width, height = image.size
+        # The two December 21 pre-import captures show eleven bright letter
+        # groups above the editor toolbar. Compare spacing at the local UI scale.
+        left, right = round(110 * width / 1920), round(308 * width / 1920)
+        top, bottom = round(132 * height / 1080), round(178 * height / 1080)
+        text = np.asarray(image.convert("L"))[top:bottom, left:right] > 180
+    edges = np.flatnonzero(np.diff(text.any(axis=0), prepend=False, append=False))
+    if len(edges) != 22:
+        return False
+    widths = (edges[1::2] - edges[::2]) * 1920 / width
+    return bool(abs(text.any(axis=1).sum() * 1080 / height - 16) <= 3
+                and np.allclose(widths, [8, 8, 11, 8, 8, 8, 9, 1, 9, 9, 9], atol=2))
+
+
+class BarrenGame(PhysicsGame):
+    """Keep a visual audit record in addition to the runtime preflight."""
+
+    def level(self, environment):
+        if environment != BARREN:
+            raise ValueError("The sandbox replay cannot load a custom level.")
+        from benchmark_scenes import ensure_scene
+        ensure_scene(self.bridge, environment)
+        self.game.check()
+        evidence = self.run / "physics_evaluation" / ("selected_scene_" + uuid4().hex + ".png")
+        self.game.screenshot(evidence)
+        if editor_panel_visible(evidence):
+            raise RuntimeError(
+                "LEVEL EDITOR detected before import. Leave the editor, open Playground > "
+                "Barren Expanse, stop simulation and retry. No flight started. Screen: " + str(evidence)
+            )
+        self.loaded_environment = environment
+        print("Confirmed Barren Expanse. Screen saved to", evidence, flush=True)
 
 
 def logger(mid, types):
@@ -101,16 +150,17 @@ def render(original, mid):
     return ET.tostring(root, encoding="utf-8", xml_declaration=True), types
 
 
-def prepare(run, source):
+def prepare(run, source, scene=EDITOR):
     original = source.read_bytes()
     digest = hashlib.sha256(original).hexdigest()
     if (run/"receipt.json").exists():
-        r = verified(run)
+        r = verified(run, scene)
         if digest != r["source_sha256"]:
             raise ValueError("Source differs from existing trial.")
         return r
     mid = "bp"+uuid4().hex[:12]
     export, types = render(original, mid)
+    reference = reference_height(digest, scene)
     run.mkdir(parents=True, exist_ok=False)
     (run/"source.bsg").write_bytes(original)
     prepared = run/(mid+"_sim.bsg")
@@ -118,16 +168,18 @@ def prepare(run, source):
     pool = [i for i, k in types.items() if k != 0]
     samples = {str(seed): random.Random(seed).sample(pool, 4) for seed in SEEDS}
     job = dict(id=mid, machine_name=mid+"_sim", prepared_bsg=str(prepared), parts=len(types),
-               environment="matrix_flat", category="lift", level="hard", duration_seconds=SECONDS,
+               environment=scene, category="lift", level="hard", duration_seconds=SECONDS,
                prepared_sha256=native.digest(prepared), tracked_ids=list(types), mass_ids=[],
                boolean_ids=[i for i, k in types.items() if k == 56])
     receipt = dict(status="prepared", source_sha256=digest, job=job, types=types, samples=samples,
-                   declared_target_m=TARGETS[digest], sources=native.sources(), created=native.now())
+                   declared_target_m=reference, sources=native.sources(), created=native.now())
+    if scene == BARREN:
+        receipt["scene_selection"] = "requires runtime observer and screenshot"
     native.write(run/"receipt.json", receipt)
-    return verified(run)
+    return verified(run, scene)
 
 
-def verified(run):
+def verified(run, scene=EDITOR):
     r = native.read(run/"receipt.json")
     job = r["job"]
     original = (run/"source.bsg").read_bytes()
@@ -137,10 +189,11 @@ def verified(run):
     path = run/(name+".bsg")
     pool = [i for i, k in types.items() if k != 0]
     if (r["sources"] != native.sources() or r["types"] != types or r["source_sha256"] != digest
-            or r["declared_target_m"] != TARGETS[digest] or (job["category"], job["level"]) != ("lift", "hard")
+            or r["declared_target_m"] != reference_height(digest, scene)
+            or (job["category"], job["level"]) != ("lift", "hard")
             or path.read_bytes() != expected or native.digest(path) != job["prepared_sha256"]
             or str(path) != job["prepared_bsg"] or job["machine_name"] != name
-            or job["duration_seconds"] != SECONDS or job["environment"] != "matrix_flat"
+            or job["duration_seconds"] != SECONDS or job["environment"] != scene
             or job["tracked_ids"] != list(types) or job["parts"] != len(types)
             or job["boolean_ids"] != [i for i, k in types.items() if k == 56] or job["mass_ids"]
             or r["samples"] != {str(s): random.Random(s).sample(pool, 4) for s in SEEDS}):
@@ -220,10 +273,10 @@ def analyze(run, r, rows):
     return result
 
 
-def execute(run):
+def execute(run, scene=EDITOR):
     (run/"physics_evaluation").mkdir(exist_ok=True)
     with native.console.exclusive_runner(run):
-        r = verified(run)
+        r = verified(run, scene)
         if r["status"] == "scored":
             return r
         if r["status"] == "prepared":
@@ -232,7 +285,10 @@ def execute(run):
                 r.update(status="launched", native_raw=path, launched_at=native.now())
                 native.write(run/"receipt.json", r)
             print("One 30 s Lift L3 diagnostic flight. No API calls.", flush=True)
-            with profile.use(profile.LOCAL_CONFIG), keep_desktop_awake(), PhysicsGame(run) as game:
+            game_type = BarrenGame if scene == BARREN else PhysicsGame
+            if scene == BARREN:
+                print("Requires Playground > Barren Expanse in stopped build mode.", flush=True)
+            with profile.use(profile.LOCAL_CONFIG), keep_desktop_awake(), game_type(run) as game:
                 game.measure(r["job"], commit)
         if r["status"] != "launched":
             raise ValueError("Unrecognized launch status.")
@@ -254,6 +310,11 @@ def execute(run):
 
 def report(run, r):
     print("Lift L3 blueprint replay |", r["status"], "|", run)
+    print("Requested scene", r["job"]["environment"], r.get("scene_selection", ""))
+    if r["job"]["environment"] == BARREN and r["status"] == "scored":
+        screens = list((run / "physics_evaluation").glob("selected_scene_*.png"))
+        if screens and editor_panel_visible(max(screens, key=lambda f: f.stat().st_mtime_ns)):
+            print("WARNING: LEVEL EDITOR visible before import. Treat this as an editor repeat.")
     print(r["job"]["parts"], "parts | reference only", r["declared_target_m"], "m")
     print("Two 4-block projections in source order. All-block trace is diagnostic.")
     for seed, selected in r["samples"].items():
@@ -262,7 +323,8 @@ def report(run, r):
             print("  No cannon sampled. A passing height will trigger the propulsion flag.")
     if r["status"] == "scored":
         for label, s in r["result"]["scores"].items():
-            print(label, "height", s["peak_m"], "m | pass", s["passed"], "| flagged", s["flagged"],
+            print(label, "max_height", s["peak_m"], "m | elevation_change", s["gain_m"],
+                  "m | pass", s["passed"], "| flagged", s["flagged"],
                   "| active cannons observed", s["active_cannons"])
         print(json.dumps(r["result"]["diagnostic"], indent=2))
 
@@ -271,31 +333,42 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "status", "run"))
     parser.add_argument("--design", choices=(*DESIGNS, "both"), default="chiral")
-    parser.add_argument("--directory", type=Path)
+    parser.add_argument("--scene", choices=SCENES, default="barren",
+                        help="barren requires Playground > Barren Expanse. editor is for archived status only.")
+    parser.add_argument("--directory", type=Path,
+                        help="Trial folder. With both designs, use separate chiral and xbrace subfolders.")
     parser.add_argument("--source", type=Path)
     args = parser.parse_args()
-    if args.design == "both" and (args.directory or args.source):
-        parser.error("Use separate default paths when selecting both designs.")
+    scene = SCENES[args.scene]
+    if scene == EDITOR and args.action != "status":
+        parser.error("Editor flights are archived diagnostics. Use --scene barren for new flights.")
+    if args.design == "both" and args.source:
+        parser.error("Use the two distinct default sources when selecting both designs.")
     if args.source and args.action != "prepare":
         parser.error("--source only applies to prepare.")
     trials = []
     for name in (DESIGNS if args.design == "both" else [args.design]):
         directory, default_source, digest = DESIGNS[name]
-        run = (args.directory or directory).resolve()
+        if scene == BARREN:
+            default_source = directory / "source.bsg" if (directory / "source.bsg").is_file() else default_source
+            directory = directory.parent / "verified_sky" / name
+        if args.directory:
+            directory = args.directory / name if args.design == "both" else args.directory
+        run = directory.resolve()
         if args.action == "prepare":
             source = args.source or default_source
             if native.digest(source) != digest:
                 raise ValueError(f"Source does not match {name}.")
-            r = prepare(run, source)
+            r = prepare(run, source, scene)
         else:
-            r = verified(run)
+            r = verified(run, scene)
         if r["source_sha256"] != digest:
             raise ValueError(f"Prepared trial does not match {name}.")
         trials.append((name, run, r))
     for name, run, r in trials:
         print("Selected design", name, flush=True)
         if args.action == "run":
-            r = execute(run)
+            r = execute(run, scene)
         report(run, r)
 
 

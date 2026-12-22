@@ -99,7 +99,7 @@ class TreeTests(unittest.TestCase):
         with patch.object(adaptive, 'save'), redirect_stdout(io.StringIO()):
             revision = adaptive.build_revision(case, protocol, 0, compiled)
         self.assertEqual(revision['status'], 'prepared', revision.get('error'))
-        self.assertEqual(revision['environment'], 'matrix_flat')
+        self.assertEqual(revision['environment'], 'barren_expanse')
         self.assertTrue(revision['control_validated'])
         self.assertIn('Ballast', revision['tracked_ids'])
         self.assertTrue(Path(revision['prepared_bsg']).is_file())

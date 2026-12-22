@@ -3,7 +3,7 @@
 - `mode`: `expert`
 - `updated_at`: `2026-10-20 18:19`
 - `set_by`: `bootstrap.md`
-- `last_retro`: `2026-W51`
+- `last_retro`: `2026-W52`
 
 ## Experiment execution preference
 

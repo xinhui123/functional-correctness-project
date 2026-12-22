@@ -1,7 +1,12 @@
-param([switch]$BuildOnly)
+param([switch]$BuildOnly, [string]$GameRoot)
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$gameRoot = 'C:\Users\dujw\Downloads\Besiegev1.90-25333\Besiegev1.90-25333'
+if (-not $GameRoot) {
+  $GameRoot = (Get-Content -LiteralPath (Join-Path $projectRoot 'buildarena.local.json') -Raw | ConvertFrom-Json).game_root
+}
+if (-not $GameRoot -or -not (Test-Path -LiteralPath (Join-Path $GameRoot 'Besiege.exe'))) {
+  throw 'Set game_root in buildarena.local.json or pass -GameRoot with your Besiege folder.'
+}
 $managed = Join-Path $gameRoot 'Besiege_Data\Managed'
 $luaAssembly = Join-Path $gameRoot 'Besiege_Data\Mods\LuaScripting\Main.dll'
 $source = Join-Path $projectRoot 'code\observer'
@@ -19,6 +24,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Observer compilation failed; no game files ins
 Copy-Item -LiteralPath (Join-Path $source 'Mod.xml') -Destination $destination
 Write-Host ('Built observer: '+$destination)
 if (-not $BuildOnly) {
+  if (Get-Process -Name Besiege -ErrorAction SilentlyContinue) {
+    throw 'Close Besiege normally before updating its observer. The game files have not changed.'
+  }
   $target = Join-Path $gameRoot 'Besiege_Data\Mods\BuildArenaObserver'
   if (Test-Path -LiteralPath $target) {
     foreach ($name in @('BuildArenaObserver.dll','Mod.xml')) {

@@ -12,14 +12,16 @@ from pathlib import Path
 import shutil
 import time
 import uuid
-import xml.etree.ElementTree as ET
+import benchmark_scenes as scenes
 
 import evaluate_one_shot_matrix as physics
 import matrix_physics_console as original_console
 
 ROOT, BASE = physics.ROOT, physics.BASE
 STORE = ROOT / 'outputs/buildarena_observer'
-GAME_ROOT = Path(r'C:\Users\dujw\Downloads\Besiegev1.90-25333\Besiegev1.90-25333')
+_LOCAL = ROOT / 'buildarena.local.json'
+GAME_ROOT = (Path(json.loads(_LOCAL.read_text(encoding='utf-8-sig'))['game_root'])
+             if _LOCAL.is_file() else Path(os.environ.get('BESIEGE_GAME_ROOT', ROOT/'Besiege')))
 OBSERVER_ROOT = GAME_ROOT / 'Besiege_Data/Mods/BuildArenaObserver'
 BRIDGE = OBSERVER_ROOT / 'bridge'
 OBSERVER_VERSION = 'buildarena-observer-v2'
@@ -177,6 +179,10 @@ class AdaptiveGame:
         (STORE / 'physics_evaluation').mkdir(parents=True, exist_ok=True)
         self.stack.enter_context(original_console.exclusive_runner(STORE))
         try:
+            # A saved campaign profile takes precedence over the local default.
+            if _LOCAL.is_file() and 'POS_SET_GROUND' not in original_console.LEVEL_POSITIONS and type(self).level is AdaptiveGame.level:
+                import buildarena_game_profile as profile
+                self.stack.enter_context(profile.use(_LOCAL))
             self.bridge = ObserverBridge()
             reply = self.bridge.command('ping')
             if reply.get('simulating', '').lower() != 'false':
@@ -196,21 +202,17 @@ class AdaptiveGame:
             raise InterruptedError('STOP requested; no further physics or model call.')
 
     def level(self, environment):
-        game_data = Path(self.game.config.GAME_ROOT) / 'Besiege_Data'
-        levels = self.run / 'prepared_levels'; levels.mkdir(exist_ok=True)
-        if environment == 'matrix_flat':
-            path = levels / 'matrix_flat.blv'
-            tree = ET.parse(BASE / 'asset/support_hard.blv')
-            tree.find('Objects').clear()
-            tree.write(path, encoding='utf-8', xml_declaration=True)
-            name = 'flat'
+        if environment == scenes.BARREN:
+            scenes.ensure_scene(self.bridge, environment)
+        elif environment in scenes.SUPPORT:
+            original_console.load_level(self.game, environment, self.run)
         else:
-            path = levels / (environment + '.blv')
-            shutil.copyfile(BASE / 'asset' / path.name, path)
-            name = environment
-        copy_new(path, game_data / 'CustomLevels' / path.name)
-        original_console.load_level(self.game, name, self.run)
+            raise ValueError('Unsupported BuildArena environment '+str(environment))
+        self.check_stop()
         self.loaded_environment = environment
+
+    def verify_scene(self, revision, reply):
+        return scenes.verify(reply, revision, self.game.config.GAME_ROOT, self.run)
 
     def load(self, revision):
         self.check_stop()
@@ -219,8 +221,7 @@ class AdaptiveGame:
             raise ValueError('Prepared machine changed.')
         destination = Path(self.game.config.GAME_ROOT) / 'Besiege_Data/SavedMachines' / Path(revision['prepared_bsg']).name
         copy_new(revision['prepared_bsg'], destination)
-        if self.loaded_environment != revision['environment']:
-            self.level(revision['environment'])
+        self.level(scenes.check_job(revision))
         self.game.click('POS_OPEN_FOLDER')
         time.sleep(1)
         self.game.click('POS_ENTER_NAME')
@@ -265,6 +266,11 @@ class AdaptiveGame:
                     duration_ticks=revision['duration_seconds']*TICKS_PER_SECOND,
                     during_interval_ticks=DURING_INTERVAL_SECONDS*TICKS_PER_SECOND)
         if reply['status'] != 'armed': raise ValueError('Observer did not arm.')
+        try:
+            self.verify_scene(revision, reply)
+        except Exception:
+            self.bridge.command('release')
+            raise
         before = self.bridge.collect(revision['id'], target, 'before')
         if before.get('machine') != revision['machine_name']:
             self.bridge.command('release')

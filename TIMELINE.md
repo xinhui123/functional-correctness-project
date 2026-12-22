@@ -3,7 +3,7 @@
 > 本文件回答三个问题：**主线现在走到哪、怎么走到这里的、有没有在绕圈子。**
 > 唯一写入口是 `python3 tools/timeline.py add`（AGENTS.md § 12），图由脚本生成，节点表只增不改。
 
-- **当前主线一句话** — GPT-5 operation lists finished at 9/45 and its tree run remains at 7/45 completed designs. Sol construction trees reached 18/20 final passes across four settings. The historical Sol operation-list run reached 32/40 on eight fresh settings. The representation effect remains open, and published-condition reproduction is frozen.
+- **当前主线一句话** — Retest the eight original Lift designs in verified Barren Expanse before ranking search methods. Use the sandbox for Transport and the supplied levels for Support and BesiegeField. Historical editor scores stay separate. Representation and adaptive gains remain open pending matched tests.
 
 ---
 
@@ -66,6 +66,13 @@ graph LR
     direction TB
     T_2026W51_001["📊 buildarena-machine-search<br/>Grid picks passed 1 o…"]:::experiment
   end
+  subgraph wk_2026_W52["2026-W52"]
+    direction TB
+    T_2026W52_001["📊 buildarena-reproduction<br/>The 1490 m Lift rever…"]:::experiment
+    T_2026W52_002["📊 buildarena-reproduction<br/>Holding both Lift exp…"]:::experiment
+    T_2026W52_003["📊 buildarena-reproduction<br/>In 1242 non-blueprint…"]:::experiment
+    T_2026W52_004["✅ buildarena-reproduction<br/>Use Barren Expanse fo…"]:::decision
+  end
   T_2026W43_001 --> T_2026W43_002
   T_2026W43_002 --> T_2026W43_003
   T_2026W43_003 --> T_2026W43_004
@@ -83,7 +90,12 @@ graph LR
   T_2026W49_002 --> T_2026W49_003
   T_2026W49_003 --> T_2026W49_004
   T_2026W49_004 --> T_2026W49_005
+  T_2026W45_001 --> T_2026W52_001
+  T_2026W52_001 --> T_2026W52_002
+  T_2026W52_002 --> T_2026W52_003
+  T_2026W52_003 --> T_2026W52_004
   T_2026W46_004 ==> T_2026W47_002
+  T_2026W47_002 ==> T_2026W52_004
 ```
 <!-- TIMELINE:GRAPH:END -->
 
@@ -120,6 +132,10 @@ graph LR
 | `T-2026W49-005` | 2026-12-04 | experiment | buildarena-adaptive | Same-task L3 skill text reached 54/55 initial and 25/38 repair requests. This measures exposure during same-task adaptation. A held-out control can test independent generalization. | `EXP-2026W49-024` | - |
 | `T-2026W50-001` | 2026-12-11 | experiment | buildarena-mcts | Two-trial non-LLM searches produced 7/300 native L3 passes and 0/100 Transport round trips. Fixed and evolved rules passed on the same first design and tied on success in all 30 matched searches. | `EXP-2026W50-003` | - |
 | `T-2026W51-001` | 2026-12-17 | experiment | buildarena-machine-search | Grid picks passed 1 of 3 settings. Both tilted L3 flights passed. The six passing flights separated near 1489 m, and both L3 bridge centers failed without direct braces. | `EXP-2026W51-007` | - |
+| `T-2026W52-001` | 2026-12-21 | experiment | buildarena-reproduction | The 1490 m Lift reversals match the editor ceiling. Compare the same machines in Barren Expanse before interpreting search quality. | `EXP-2026W52-001` | - |
+| `T-2026W52-002` | 2026-12-21 | experiment | buildarena-reproduction | Holding both Lift exports fixed, the Playground pair cleared 1500 m and reached 10416.15 and 9543.14 m. Evaluate height and retained parts separately. | `EXP-2026W52-004` | - |
+| `T-2026W52-003` | 2026-12-21 | experiment | buildarena-reproduction | In 1242 non-blueprint logs, 61 Lift traces reverse sharply near 1490 m. Use Barren Expanse for Lift and Transport. Keep Support and BesiegeField on their supplied levels. | `EXP-2026W52-005` | - |
+| `T-2026W52-004` | 2026-12-21 | decision | buildarena-reproduction | Use Barren Expanse for Lift and Transport. Use the supplied Level Editor tasks for Support and BesiegeField. Keep legacy editor Lift scores separate. | `EXP-2026W52-005` | - |
 <!-- TIMELINE:TABLE:END -->
 
 ---

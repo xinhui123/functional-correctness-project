@@ -194,7 +194,11 @@ class ConsoleTests(unittest.TestCase):
         clock=Clock(); game=Game()
         with tempfile.TemporaryDirectory(dir=TEST_TMP) as root,patch.object(console.time,'sleep',clock.sleep),patch.object(console.time,'monotonic',clock.monotonic):
             (Path(root)/'physics_evaluation').mkdir()
-            raw,elapsed=console.play_one(game,dict(id='case',category='support',machine_name='test_sim',duration_seconds=1),Path(root))
+            from types import SimpleNamespace
+            game.config = SimpleNamespace(GAME_ROOT=root)
+            with patch.object(console,'scene_bridge'), patch.object(console.scenes,'verify') as proof:
+                raw,elapsed=console.play_one(game,dict(id='case',category='support',machine_name='test_sim',duration_seconds=1),Path(root))
+                proof.assert_called_once()
             self.assertIn('MATRIX_END case',raw.read_text())
             self.assertEqual(game.actions.count('POS_START_SIMU'),2)
             self.assertEqual(game.actions.count(('ctrl','l')),2)
@@ -253,7 +257,7 @@ class ConsoleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=TEST_TMP) as root:
             hard=self.record(root,'hard')
             soft=self.record(root,'soft',environment='support_soft');soft['level']='soft'
-            flat=self.record(root,'flat',environment='matrix_flat');flat['category']='lift'
+            flat=self.record(root,'flat',environment='barren_expanse');flat['category']='lift'
             e=dict(records=[soft,flat,hard])
             self.assertEqual([r['id'] for r in console.selected_records(e,'all')],['hard','soft','flat'])
             self.assertEqual([r['id'] for r in console.selected_records(e,'all',limit=2)],['hard','soft'])
@@ -276,10 +280,12 @@ class ConsoleTests(unittest.TestCase):
                 self.actions.append(value)
                 self.log.write_text(f'Load level: {value}.blv\n')
             def screenshot(self,path): path.write_text('mock level screenshot')
-        for env,name in [('support_medium','support_medium'),('flat','matrix_flat')]:
+        for env,name in [('support_medium','support_medium'),('support_soft','support_soft')]:
             with tempfile.TemporaryDirectory(dir=TEST_TMP) as root,patch.object(console.time,'sleep'):
-                opened=env=='flat'
-                game=Game(root,opened); console.load_level(game,env,Path(root))
+                opened=env=='support_soft'
+                game=Game(root,opened)
+                with patch.object(console,'scene_bridge'), patch.object(console.scenes,'ensure_scene'):
+                    console.load_level(game,env,Path(root))
                 self.assertEqual(game.actions[0],'POS_LEVEL_OPEN' if opened else 'POS_LEVEL_EDITOR')
                 self.assertIn(name,game.actions)
                 self.assertIn('POS_LEVEL_CLOSE',game.actions)

@@ -44,6 +44,11 @@ class ScreenshotTests(unittest.TestCase):
 
 
 class RecoveryTests(unittest.TestCase):
+    def setUp(self):
+        # This fixture simulates the historical, screenshot-only update. The production
+        # migration must still reject a host that has also changed scene selection.
+        self.enterContext(patch.object(recovery,'NEW_SHA',a.digest(recovery.CONSOLE)))
+
     def test_refuses_capture_started_or_changed_prepared_machine(self):
         with tempfile.TemporaryDirectory(dir=ROOT/'outputs') as folder:
             root=Path(folder);bsg=root/'saved.bsg';bsg.write_text('candidate')
@@ -63,6 +68,11 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(migrated['implementation_hashes'][str(recovery.CONSOLE)],recovery.NEW_SHA)
         m['implementation_hashes'][str(recovery.CONSOLE)]='unrecognized'
         with self.assertRaisesRegex(ValueError,'Unrecognized'):recovery.migrated(m)
+
+    def test_different_host_cannot_resume_old_screen_capture(self):
+        m={'implementation_hashes':{str(recovery.CONSOLE):recovery.OLD_SHA}}
+        with patch.object(recovery,'NEW_SHA','different'), self.assertRaisesRegex(ValueError,'Unrecognized'):
+            recovery.migrated(m)
 
     def test_offline_recovery_retains_paid_responses_round_count_and_program(self):
         with (tempfile.TemporaryDirectory(dir=ROOT/'outputs') as folder,

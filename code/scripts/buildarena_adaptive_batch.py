@@ -363,8 +363,12 @@ def initialize_child(run, manifest, job, body):
 
 def check_observer():
     from adaptive_game import ObserverBridge
+    import benchmark_scenes as scenes
     reply=ObserverBridge().command('ping')
     if reply.get('simulating','').lower()!='false':raise ValueError('Stop Besiege physics before Run.')
+    scene = scenes.state(reply)
+    if scene.get('dirty') is not False:
+        raise ValueError('Save any pending level edits before Run.')
     return reply
 
 

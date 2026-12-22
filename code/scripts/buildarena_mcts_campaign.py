@@ -11,6 +11,7 @@ import tempfile
 from uuid import uuid4
 
 import buildarena_adaptive as native
+import benchmark_scenes as scenes
 import buildarena_game_profile as profile
 import buildarena_mcts as mcts
 import buildarena_mcts_design as grammar
@@ -286,7 +287,7 @@ def status(run):
 def run_campaign(run, skip_missing=False):
     cfg = verify(run)
     (run/"physics_evaluation").mkdir(exist_ok=True)
-    with native.console.exclusive_runner(run), ExitStack() as stack:
+    with native.console.exclusive_runner(run), scenes.automatic(), ExitStack() as stack:
         active_game = None
         def game():
             nonlocal active_game

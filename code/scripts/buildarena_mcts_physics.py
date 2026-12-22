@@ -66,6 +66,7 @@ class PhysicsGame(ObserverVerifiedGame):
             before = native.read(source/"before.json")
             if armed["status"] != "armed" or before["machine"] != job["machine_name"]:
                 raise RuntimeError("Unexpected stopped machine at the telemetry start.")
+            self.verify_scene(job, armed)
             self.check_stop()
             self.game.check()
             # Persist the physical slot before the irreversible click. A crash at that boundary

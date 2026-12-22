@@ -341,7 +341,7 @@ def run_tests(run, ready, design=None, retry=False):
         raise ValueError('Open support_hard.blv; stop simulation; hide Lua; use --game-ready.')
     evaluation = prepare(run)
     setup_upstream()
-    from config import SavedMachines
+    from benchmark_scenes import legacy_support_setup
     from simulation.operations import run_simulation_sequence
     target=run/'support_evaluation'
     for record in evaluation['records']:
@@ -355,7 +355,7 @@ def run_tests(run, ready, design=None, retry=False):
         if sha(Path(record['source_json'])) != record['source_sha256']:
             raise ValueError('Construction artifact changed after evaluation was prepared.')
         mid=record['machine_id']; name=f'{mid}_sim'
-        destination=Path(SavedMachines)/(name+'.bsg')
+        destination=legacy_support_setup(run)/(name+'.bsg')
         source=Path(record['prepared_bsg'])
         if destination.exists() and sha(destination) != sha(source):
             raise ValueError(f'Refusing to replace different existing machine {destination}')

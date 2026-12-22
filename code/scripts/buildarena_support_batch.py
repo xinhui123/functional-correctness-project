@@ -194,7 +194,9 @@ def evaluate(args):
         raise SystemExit('Open the provided support_hard.blv in Level Editor, stop simulation, hide Lua, then pass --support-level-ready.')
     for record in manifest['samples']:
         if args.stage == 'simulate' and record['status'] == 'ready_for_simulation':
-            from simulation.simulation_support import main as simulate
+            from benchmark_scenes import legacy_support_setup
+            from simulation import simulation_support
+            from unittest.mock import patch
             original = Path(record['machine']['json'])
             project = Path(record['database']).parent
             # Upstream analysis expects exactly date/time/sim suffix fields.
@@ -203,7 +205,8 @@ def evaluate(args):
             staged = sim_project/'machine'/record['machine']['id']/original.name
             staged.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(original, staged)
-            csv = simulate(str(staged), level='hard')
+            with patch.object(simulation_support, 'SavedMachines', str(legacy_support_setup(run))):
+                csv = simulation_support.main(str(staged), level='hard')
             record.update(csv_path=str(Path(csv).resolve()), status='ready_for_analysis')
             write(run/'manifest.json', manifest)
         elif args.stage == 'analyze' and record['status'] == 'ready_for_analysis':

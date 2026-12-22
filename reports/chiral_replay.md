@@ -1,5 +1,7 @@
 # Lift L3 replay of the two supplied blueprints
 
+**21 December update.** The [scene audit](lift_scene_20261221/README.md) identifies a ceiling near 1,490 m in the original Level Editor setup. For the matched retest, open **Playground → Barren Expanse** and use `run --scene barren --design both`. The original command below reads the two completed editor receipts.
+
 | Design | Source | Parts | Braces | Comparison height | Tracking |
 |---|---|---:|---:|---:|---|
 | Chiral | [l5r2_chiral_8c_h0](../outputs/fast/chiral/source.bsg) | 44 | 17 | 9,004.7 m from the screenshot | [Receipt](../outputs/fast/chiral/receipt.json) |
@@ -11,7 +13,7 @@ The [source copy](../outputs/fast/chiral/source.bsg) has 44 parts, including 8 w
 
 The [test copy](../outputs/fast/chiral/bp39576dd13539_sim.bsg) preserves every GUID, transform, scale, brace endpoint and global pose. It adds local BuildArena controls, tracking keys and the measurement script. The local runner uses the flat level, sets the machine on the ground, holds Alpha1 from 2 seconds through the 30-second scoring horizon, and sets cannon strength to the local [BuildArena default](../baseline/BuildArena/blocks/configs/water_cannon.yaml) of 4. The colleague’s actual run settings remain unknown.
 
-## Run one flight per design
+## Original editor runs
 
 Start with Besiege in the stopped editor, Lua and the editor panel hidden, and the calibrated desktop unlocked. Keep the game in the foreground. Estimated API cost is USD 0.
 

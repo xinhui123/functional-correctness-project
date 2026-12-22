@@ -176,6 +176,7 @@ class DuringCaptureTests(unittest.TestCase):
         adapter.game=Mock()
         adapter.bridge=Mock()
         adapter.load=Mock()
+        adapter.verify_scene=Mock()  # Isolate capture sequencing. Scene validation has its own suite.
         adapter.bridge.command.side_effect=lambda action,**kw:dict(
             status='armed' if action=='arm' else 'released',
             simulating='True' if action=='release' else 'False')
@@ -193,6 +194,7 @@ class DuringCaptureTests(unittest.TestCase):
             return dict(image_count=30,warnings=[],complete=True)
         adapter.bridge.collect_during.side_effect=collected
         adapter.evaluate(revision)
+        adapter.verify_scene.assert_called_once()
         adapter.bridge.command.assert_any_call('arm',output='fixture',test_id='fixture',duration_ticks=3000,during_interval_ticks=500)
         self.assertEqual(adapter.game.click.call_count,2)
         self.assertFalse(adapter.started)

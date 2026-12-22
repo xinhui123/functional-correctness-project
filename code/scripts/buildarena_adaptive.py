@@ -14,6 +14,7 @@ import importlib
 import io
 import json
 from pathlib import Path
+from benchmark_scenes import required_environment
 import random
 import re
 import shutil
@@ -276,7 +277,7 @@ def prepare_physics(run, manifest, revision):
                     tracked_ids=sorted(set(re.findall(r'position_(\w+) =', source_lua))),
                     boolean_ids=sorted(set(re.findall(r'burn_(\w+) =', source_lua))),
                     mass_ids=sorted(set(re.findall(r'"ID_(\w+)", mass_value', source_lua))),
-                    environment='support_' + level if category == 'support' else 'matrix_flat')
+                    environment=required_environment(category, level))
 
 
 def score_revision(run, revision):

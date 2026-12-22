@@ -149,15 +149,15 @@ class ObserverVerifiedGame(game.AdaptiveGame):
         window = self.game
         name, identifier = revision['machine_name'], revision['id']
         window.check()
-        if self.loaded_environment != revision['environment']:
-            self.close_loader()
-            try:
-                with patch.object(window, 'text', self.enter_name):
-                    self.level(revision['environment'])
-            except RuntimeError as exc:
-                if str(exc).startswith('Besiege did not confirm loading '):
-                    raise LoaderError(str(exc)) from exc
-                raise
+        environment = game.scenes.check_job(revision)
+        self.close_loader()
+        try:
+            with patch.object(window, 'text', self.enter_name):
+                self.level(environment)
+        except RuntimeError as exc:
+            if str(exc).startswith('Besiege did not confirm loading '):
+                raise LoaderError(str(exc)) from exc
+            raise
         if not self.dialog_open():
             window.click('POS_OPEN_FOLDER')
         self.wait_until(self.dialog_open, 'Machine loader did not open.')
