@@ -29,6 +29,18 @@ The [input list](code/configs/buildarena_replay.json) includes fast-search Lift 
 
 **BesiegeField uses a separate protocol.** All 30 catalogued tasks across eight families have their own [authored levels](reports/environment_audit_20261221/levels.csv). The Windows runner uses the local Level Editor and checks the scene against the level data. This includes BesiegeField Lift and Catapult. Empty Barren Expanse would omit objects, obstacles or triggers. Treat flat-ground catapult demonstrations separately.
 
+### Recover a missing trace
+
+The receipt records a physical slot before sending Start. A timeout can therefore leave a `launched` receipt even if the game missed the click. The runner now holds Start for 200 ms, checks the observer for a running simulation, and records the result in `simulation_start.json`. It never sends a second Start click to infer the game state. The official simulation duration, Lua sampling and scoring are unchanged.
+
+If a complete raw trace exists, resume normally to score it. If the stopped game has no trace after a timeout, the following offline command prepares a new attempt. Use it only once for the specific missing slot.
+
+```powershell
+& .\baseline\BuildArena\.venv\Scripts\python.exe -B .\code\scripts\buildarena_suite.py retry outputs/fast/all1 008
+```
+
+**Slot 008 in the saved all1 batch already has this retry prepared.** Use the normal run command above. The next launch uses `retries/008_2` with a new ID and the original tracking seed. The first receipt stays in `008/receipt.json` and counts as a prior unscored launch. The summary records the attempt number. Preparation refuses a scored or unlaunched slot. A trace appearing for the original launch blocks the retry for review.
+
 ## What to measure first
 
 The five records are all [BuildArena tasks](https://github.com/AI4Science-WestlakeU/BuildArena/blob/main/levels.yaml). The filename fragments suggest hypotheses about the mechanism. Only the level, target and reported part count constrain the comparison. The separate Support R3 progress values in the screenshot are not additional champions.

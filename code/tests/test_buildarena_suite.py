@@ -18,6 +18,49 @@ def stopped(dest):
 
 
 class Navigation(unittest.TestCase):
+    def test_click_waits_for_unity_but_never_blindly_reclicks(self):
+        from types import SimpleNamespace
+        from matrix_physics_console import ForegroundGame
+        window = ForegroundGame.__new__(ForegroundGame)
+        window.gui, window.check = Mock(), Mock()
+        window.gui.size.return_value = (1200,800)
+        window.config = SimpleNamespace(POS_START_SIMU=(.05,.1))
+        with patch('matrix_physics_console.time.sleep') as delay:
+            window.click('POS_START_SIMU',hold=.2)
+        window.gui.mouseDown.assert_called_once()
+        window.gui.mouseUp.assert_called_once()
+        delay.assert_any_call(.2)
+
+    @patch('buildarena_mcts_physics.time.sleep')
+    def test_delayed_and_unconfirmed_start_have_distinct_evidence(self,sleep):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            driver = suite.adapter.PhysicsGame(root)
+            driver.game = Mock()
+            driver.bridge = Mock()
+            driver.bridge.response.return_value = None
+            job = dict(id='case1',directory=folder)
+            driver.bridge.command.side_effect = [stopped('editor'),dict(id='live',simulating='True')]
+            driver.confirm_start(job,root)
+            self.assertTrue(suite.native.read(root/'simulation_start.json')['confirmed'])
+            driver.bridge.command.side_effect = [stopped('editor')]
+            with self.assertRaisesRegex(TimeoutError,'did not confirm'):
+                driver.confirm_start(job,root,timeout=0)
+            self.assertFalse(suite.native.read(root/'simulation_start.json')['confirmed'])
+            driver.game.click.assert_not_called()
+
+    def test_start_probe_does_not_overwrite_completed_capture(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            driver = suite.adapter.PhysicsGame(root)
+            driver.game = Mock()
+            driver.bridge = Mock()
+            driver.bridge.response.return_value = None
+            (root/'raw_telemetry.txt').touch()
+            (root/'after.json').touch()
+            driver.confirm_start(dict(id='case1',directory=folder),root)
+            driver.bridge.command.assert_not_called()
+
     @patch('install_buildarena_observer.game_running',return_value=False)
     @patch('buildarena_suite.subprocess.Popen')
     @patch('install_buildarena_observer.install')
@@ -210,6 +253,58 @@ class Replay(unittest.TestCase):
         with patch.object(suite,'start_game') as start, self.assertRaisesRegex(RuntimeError,'complete trace'):
             suite.run_suite(self.run,start=True)
         start.assert_not_called()
+
+    def test_explicit_retry_is_offline_preserves_receipt_and_rechecks_old_trace(self):
+        suite.plan(self.run,self.paths)
+        path = self.run/'001/receipt.json'
+        original = suite.native.read(path)
+        missing = self.root/'not-written.txt'
+        original.update(status='launched',native_raw=str(missing))
+        suite.native.write(path,original)
+        previous = path.read_bytes()
+        with patch.object(suite.adapter,'PhysicsGame') as session:
+            rows = suite.prepare_retry(self.run,'001')
+            summary = suite.save_status(self.run, rows)
+            session.assert_not_called()
+        self.assertEqual(path.read_bytes(),previous)
+        self.assertEqual(summary[0]['prior_unscored_ids'],[original['job']['id']])
+        self.assertEqual(summary[0]['attempt'],2)
+        retry=suite.native.read(self.run/rows[0]['folder']/'receipt.json')
+        self.assertEqual(retry['status'],'prepared')
+        self.assertNotEqual(original['job']['id'],retry['job']['id'])
+        for field in ('design_key','tracking_seed','reference'):
+            self.assertEqual(original[field],retry[field])
+        with self.assertRaisesRegex(ValueError,'Only a recorded launch'):
+            suite.prepare_retry(self.run,'001')
+        missing.write_text('late telemetry')
+        with self.assertRaisesRegex(ValueError,'trace exists'):
+            suite.verified(self.run)
+
+    def test_retry_rejects_available_data_and_completed_trials(self):
+        suite.plan(self.run,self.paths)
+        path = self.run/'001/receipt.json'
+        r = suite.native.read(path)
+        r.update(status='launched',native_raw=str(path))
+        suite.native.write(path,r)
+        with self.assertRaisesRegex(ValueError,'trace exists'):
+            suite.prepare_retry(self.run,'001')
+        r.update(status='scored')
+        suite.native.write(path,r)
+        with self.assertRaisesRegex(ValueError,'Only a recorded launch'):
+            suite.prepare_retry(self.run,'001')
+        self.assertFalse((self.run/'retries').exists())
+
+    def test_failed_launch_is_reflected_in_live_summary(self):
+        suite.plan(self.run,self.paths)
+        def timeout(run,directory,*args):
+            path=directory/'receipt.json'
+            r=suite.native.read(path)
+            r.update(status='launched', native_raw=str(self.root/'not-written.txt'))
+            suite.native.write(path,r)
+            raise TimeoutError('no telemetry')
+        with patch.object(suite.adapter,'evaluate',side_effect=timeout), self.assertRaises(TimeoutError):
+            suite.run_suite(self.run)
+        self.assertEqual(suite.native.read(self.run/'status.json')[0]['status'],'launched')
 
     def test_summary_survives_a_later_preflight_failure(self):
         suite.plan(self.run,self.paths)

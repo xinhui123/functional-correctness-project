@@ -54,6 +54,38 @@ def prepare(run, directory, space, design, tracking_seed):
 
 
 class PhysicsGame(ObserverVerifiedGame):
+    def confirm_start(self, job, source, timeout=8):
+        """Observe the first click. Never toggle the simulation again to guess its state."""
+        mid = job['id']
+        started_at = time.monotonic()
+        evidence = Path(job['directory'])/'simulation_start.json'
+        while True:
+            self.check_stop()
+            self.game.check()
+            reply = self.bridge.response(mid)
+            if reply and reply['status']=='error':
+                raise RuntimeError(reply.get('message','Observer error during launch'))
+            if (source/'after.json').exists() and (source/'raw_telemetry.txt').exists():
+                return
+            try:
+                state = self.bridge.command('ping')
+            except TimeoutError:
+                # Completion can replace the ping response in the same Unity frame.
+                if (source/'after.json').exists() and (source/'raw_telemetry.txt').exists():
+                    return
+                raise
+            active = str(state.get('simulating')).lower()
+            elapsed = time.monotonic()-started_at
+            if active=='true':
+                native.write(evidence,dict(id=mid,confirmed=True,seconds=elapsed,request=state['id']))
+                return
+            if active!='false' or elapsed>=timeout:
+                native.write(evidence,dict(id=mid,confirmed=False,seconds=elapsed,request=state.get('id'),
+                                           observed=active))
+                raise TimeoutError(f'Besiege did not confirm simulation start for {mid}. '
+                                   'The launch is recorded. No second click was sent.')
+            time.sleep(.3)
+
     def measure(self, job, commit_launch):
         """Use the installed observer's endpoints. The search only consumes the native numerical trace."""
         self.load(job)
@@ -72,24 +104,33 @@ class PhysicsGame(ObserverVerifiedGame):
             # Persist the physical slot before the irreversible click. A crash at that boundary
             # conservatively consumes the slot. Resume first looks for this exact native trace.
             commit_launch(str(source/"raw_telemetry.txt"))
-            self.game.click("POS_START_SIMU")
+            self.game.click("POS_START_SIMU",hold=.20)
             self.started = True
             start = time.monotonic()
+            self.confirm_start(job,source)
             while time.monotonic() - start < 4*duration + 60:
                 self.check_stop()
                 self.game.check()
                 reply = self.bridge.response(mid)
                 if reply and reply["status"] == "error":
                     raise RuntimeError(reply.get("message", "Native observer error"))
-                if reply and reply["status"] == "complete":
-                    after = native.read(source/"after.json")
+                if ((reply and reply["status"] == "complete") or
+                        (source/"raw_telemetry.txt").exists() and (source/"after.json").exists()):
+                    # A status probe near completion may replace the response. The unique
+                    # capture directory and machine name must still match this launch.
+                    try:
+                        after = native.read(source/"after.json")
+                    except (PermissionError, json.JSONDecodeError):
+                        time.sleep(.1)
+                        continue
                     if after["machine"] != job["machine_name"]:
                         raise RuntimeError("Unexpected machine at the telemetry endpoint.")
                     self.started = False
                     self.stop_completed_simulation()
                     return
                 time.sleep(.15)
-            raise TimeoutError(f"Incomplete native telemetry for {mid}")
+            raise TimeoutError(f"Simulation started but native telemetry did not complete for {mid}. "
+                               f"Inspect {source}.")
         finally:
             if self.started:
                 self.game.check(recover=False)

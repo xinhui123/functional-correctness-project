@@ -185,13 +185,24 @@ class ForegroundGame:
         if self.windows.GetWindowText(self.hwnd).strip().casefold() != 'besiege':
             raise RuntimeError('Unexpected foreground window.')
 
-    def click(self, name):
+    def click(self, name, *, hold=None):
         self.check()
         x, y = LEVEL_POSITIONS[name] if name in LEVEL_POSITIONS else getattr(self.config, name)
         width, height = self.gui.size()
         # Restore the proven upstream click: cursor settle, 50 ms button hold.
         # PyAutoGUI's zero-duration click can be missed by Unity's frame polling.
-        self.held_click(int(x*width), int(y*height))
+        if hold is None:
+            self.held_click(int(x*width), int(y*height))
+        else:
+            # Large builds can miss the standard 50 ms press between Unity frames.
+            self.gui.moveTo(int(x*width),int(y*height),_pause=False)
+            time.sleep(.15)
+            self.check(recover=False)
+            self.gui.mouseDown(_pause=False)
+            try:
+                time.sleep(hold)
+            finally:
+                self.gui.mouseUp(_pause=False)
         time.sleep(.35)
 
     def keys(self, *keys):

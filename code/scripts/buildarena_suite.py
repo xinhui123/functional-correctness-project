@@ -69,6 +69,27 @@ def plan(run, paths):
     return verified(run)
 
 
+def verify_input(run, row, receipt, expected):
+    job = receipt['job']
+    scenes.check_job(job)
+    if (receipt['status'] not in ('prepared','launched','scored') or
+            job['category']+'_'+job['level'] != row['setting'] or
+            signature(run,receipt) != expected):
+        raise ValueError('Changed input or unexpected state at '+row['slot'])
+    origin = receipt['reference']
+    restored = Path(job['prepared_bsg']).read_bytes().replace(job['id'].encode(),origin['id'].encode())
+    if job['id'] == origin['id'] or sha256(restored).hexdigest() != origin['sha256']:
+        raise ValueError('Re-keyed export differs from source at '+row['slot'])
+
+
+def require_missing(receipt):
+    if receipt['status'] != 'launched':
+        raise ValueError('Only a recorded launch without a trace can be retried.')
+    if (Path(receipt['native_raw']).exists() or
+            (Path(receipt['job']['directory'])/'raw_telemetry.txt').exists()):
+        raise ValueError('A trace exists for the earlier launch. Inspect it before any further trial.')
+
+
 def verified(run):
     data = native.read(run/'suite.json')
     if data['sources'] != native.sources():
@@ -77,18 +98,55 @@ def verified(run):
     for number,row in enumerate(rows,1):
         if row['slot'] != f'{number:03d}':
             raise ValueError('Missing or reordered suite receipt.')
-        r = native.read(run/row['slot']/'receipt.json')
-        job = r['job']
-        scenes.check_job(job)
-        if (r['status'] not in ('prepared','launched','scored') or
-                job['category']+'_'+job['level'] != row['setting'] or
-                signature(run,r) != row['signature']):
-            raise ValueError('Changed input or unexpected state at '+row['slot'])
-        original = r['reference']
-        restored = Path(job['prepared_bsg']).read_bytes().replace(job['id'].encode(),original['id'].encode())
-        if job['id'] == original['id'] or sha256(restored).hexdigest() != original['sha256']:
-            raise ValueError('Re-keyed export differs from source at '+row['slot'])
+        row['folder'] = row['slot']
+        row['prior_launches'] = []
+        path = run/row['folder']/'receipt.json'
+        receipt = native.read(path)
+        verify_input(run,row,receipt,row['signature'])
+        history = run/row['slot']/'retries.json'
+        for attempt,entry in enumerate(native.read(history) if history.exists() else [],2):
+            require_missing(receipt)
+            if native.digest(path) != entry['prior_receipt_sha256']:
+                raise ValueError('Prior launch changed at '+row['slot'])
+            row['prior_launches'].append(receipt['job']['id'])
+            row['folder'] = f"retries/{row['slot']}_{attempt}"
+            path = run/row['folder']/'receipt.json'
+            receipt = native.read(path)
+            verify_input(run,row,receipt,entry['signature'])
+            if (receipt['job']['id'] in row['prior_launches'] or
+                    any(receipt[k]!=row['signature'][k] for k in ('reference','tracking_seed','design_key'))):
+                raise ValueError('Retry does not match the original design at '+row['slot'])
     return rows
+
+
+def prepare_retry(run, slot):
+    """Explicit, offline only. Keep every charged receipt and use a fresh telemetry ID."""
+    (run/'physics_evaluation').mkdir(exist_ok=True)
+    with native.console.exclusive_runner(run):
+        row = next((r for r in verified(run) if r['slot']==slot),None)
+        if row is None:
+            raise ValueError('Unknown suite slot '+slot)
+        previous = run/row['folder']/'receipt.json'
+        require_missing(native.read(previous))
+        source = (ROOT/row['source']).resolve()
+        if source.name!='receipt.json' or not source.is_relative_to(ROOT/'outputs'):
+            raise ValueError('Invalid original receipt path.')
+        history = run/slot/'retries.json'
+        past = native.read(history) if history.exists() else []
+        folder = f'retries/{slot}_{len(past)+2}'
+        if (run/folder/'receipt.json').exists():
+            raise ValueError('Unregistered retry exists. Inspect '+folder)
+        fresh = clone_trial(ROOT/'outputs',source.parent,run,folder)
+        if any(fresh[k]!=row['signature'][k] for k in ('reference','tracking_seed','design_key')):
+            raise ValueError('Original input changed. No retry registered.')
+        sig = signature(run,fresh)
+        verify_input(run,row,fresh,sig)
+        require_missing(native.read(previous))
+        past.append(dict(prior_receipt_sha256=native.digest(previous),signature=sig,
+                         prepared_at=native.now(),reason='Missing native telemetry'))
+        native.write(history,past)
+        print('Prepared',folder,'offline. The previous launch remains unscored.')
+        return verified(run)
 
 
 def result(row, receipt):
@@ -97,6 +155,8 @@ def result(row, receipt):
     out = dict(slot=row['slot'], setting=row['setting'], status=receipt['status'],
                environment=job['environment'], parts=job['parts'], seconds=job['duration_seconds'],
                observed_scene=scene.get('name'), game_version=scene.get('game_version'))
+    if row.get('prior_launches'):
+        out.update(attempt=len(row['prior_launches'])+1, prior_unscored_ids=row['prior_launches'])
     if receipt['status']=='scored':
         a = job['analysis']
         key = {'support':'ballast_max_weight_at_threshold','transport':'max_transport_distance',
@@ -106,7 +166,7 @@ def result(row, receipt):
 
 
 def save_status(run, entries):
-    rows = [result(row,native.read(run/row['slot']/'receipt.json')) for row in entries]
+    rows = [result(row,native.read(run/row['folder']/'receipt.json')) for row in entries]
     native.write(run/'status.json',rows)
     return rows
 
@@ -217,17 +277,19 @@ def run_suite(run, *, start=False):
             return active
 
         for row in rows:
-            directory = run/row['slot']
+            directory = run/row['folder']
             receipt = native.read(directory/'receipt.json')
             if receipt['status']=='scored':
                 continue
             native.ensure_not_stopped(run)
             task,level = row['setting'].split('_')
             print('Processing',row['slot'],row['setting'],receipt['job']['environment'],flush=True)
-            receipt = adapter.evaluate(run,directory,SimpleNamespace(task=task,level=level,limit=400),
-                                       SimpleNamespace(key=receipt['design_key']),receipt['tracking_seed'],game)
-            # Preserve completed scores even when a later level fails preflight.
-            save_status(run, rows)
+            try:
+                receipt = adapter.evaluate(run,directory,SimpleNamespace(task=task,level=level,limit=400),
+                                           SimpleNamespace(key=receipt['design_key']),receipt['tracking_seed'],game)
+            finally:
+                # A timeout can leave a charged launch even if evaluate never returns.
+                save_status(run, rows)
             print(result(row,receipt),flush=True)
     return status(run)
 
@@ -238,6 +300,9 @@ def main():
     prepare = cmds.add_parser('plan',help='Clone saved designs into fresh native inputs offline')
     prepare.add_argument('--inputs',type=Path,default=EXAMPLE,help='JSON list of receipt paths from project root')
     live = cmds.add_parser('run',help='Run pending trials in one foreground Besiege session')
+    retry = cmds.add_parser('retry',help='Prepare one fresh attempt for a missing trace, without launching physics')
+    retry.add_argument('directory',type=Path)
+    retry.add_argument('slot',help='Original slot, for example 008')
     show = cmds.add_parser('status',help='Verify inputs and read results offline')
     check = cmds.add_parser('check-scenes',help='Stopped Barren to editor and back, without loading machines')
     for cmd in (prepare,live,show):
@@ -260,6 +325,8 @@ def main():
     run = args.directory.resolve()
     if args.command=='plan':
         plan(run,native.read(args.inputs))
+    elif args.command=='retry':
+        prepare_retry(run,args.slot)
     if args.command=='run':
         if args.require_paper_build:
             os.environ['BUILDARENA_REQUIRE_PAPER_BUILD']='1'
