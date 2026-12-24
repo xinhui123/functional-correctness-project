@@ -3,7 +3,7 @@
 > 本文件回答三个问题：**主线现在走到哪、怎么走到这里的、有没有在绕圈子。**
 > 唯一写入口是 `python3 tools/timeline.py add`（AGENTS.md § 12），图由脚本生成，节点表只增不改。
 
-- **当前主线一句话** — Retest the eight original Lift designs in verified Barren Expanse before ranking search methods. Use the sandbox for Transport and the supplied levels for Support and BesiegeField. Historical editor scores stay separate. Representation and adaptive gains remain open pending matched tests.
+- **当前主线一句话** — Focus new experiments on the six BesiegeField settings with no recorded win, starting with Delivery L9 and Fetch L1. Keep BuildArena and successful settings paused. The two ranking edits tied the original, so the next proposed comparison is learned versus fixed physical repairs.
 
 ---
 
@@ -72,6 +72,15 @@ graph LR
     T_2026W52_002["📊 buildarena-reproduction<br/>Holding both Lift exp…"]:::experiment
     T_2026W52_003["📊 buildarena-reproduction<br/>In 1242 non-blueprint…"]:::experiment
     T_2026W52_004["✅ buildarena-reproduction<br/>Use Barren Expanse fo…"]:::decision
+    T_2026W52_005["📊 buildarena-machine-search<br/>New compact rockets r…"]:::experiment
+    T_2026W52_006["📊 buildarena-adaptive<br/>递归选择器在 2/5 次消融中改变了下一提…"]:::experiment
+    T_2026W52_007["📊 buildarena-adaptive<br/>202 次实测。原版和两次自修改均为 11…"]:::experiment
+    T_2026W52_008["✅ buildarena-adaptive<br/>Pause BuildArena and …"]:::decision
+    T_2026W52_009["📊 besiegefield-autonomy<br/>Corrected local actio…"]:::experiment
+    T_2026W52_010["📊 besiegefield-autonomy<br/>Gearing diagnosis fou…"]:::experiment
+    T_2026W52_011["📊 besiegefield-autonomy<br/>The 202-start Free Bu…"]:::experiment
+    T_2026W52_012["📊 besiegefield-autonomy<br/>Three more wins came …"]:::experiment
+    T_2026W52_013["📊 besiegefield-autonomy<br/>The three-metric and …"]:::experiment
   end
   T_2026W43_001 --> T_2026W43_002
   T_2026W43_002 --> T_2026W43_003
@@ -94,8 +103,17 @@ graph LR
   T_2026W52_001 --> T_2026W52_002
   T_2026W52_002 --> T_2026W52_003
   T_2026W52_003 --> T_2026W52_004
+  T_2026W51_001 --> T_2026W52_005
+  T_2026W49_005 --> T_2026W52_006
+  T_2026W52_006 --> T_2026W52_007
+  T_2026W52_007 --> T_2026W52_008
+  T_2026W52_009 --> T_2026W52_010
+  T_2026W52_010 --> T_2026W52_011
+  T_2026W52_011 --> T_2026W52_012
+  T_2026W52_012 --> T_2026W52_013
   T_2026W46_004 ==> T_2026W47_002
   T_2026W47_002 ==> T_2026W52_004
+  T_2026W52_004 ==> T_2026W52_008
 ```
 <!-- TIMELINE:GRAPH:END -->
 
@@ -136,6 +154,15 @@ graph LR
 | `T-2026W52-002` | 2026-12-21 | experiment | buildarena-reproduction | Holding both Lift exports fixed, the Playground pair cleared 1500 m and reached 10416.15 and 9543.14 m. Evaluate height and retained parts separately. | `EXP-2026W52-004` | - |
 | `T-2026W52-003` | 2026-12-21 | experiment | buildarena-reproduction | In 1242 non-blueprint logs, 61 Lift traces reverse sharply near 1490 m. Use Barren Expanse for Lift and Transport. Keep Support and BesiegeField on their supplied levels. | `EXP-2026W52-005` | - |
 | `T-2026W52-004` | 2026-12-21 | decision | buildarena-reproduction | Use Barren Expanse for Lift and Transport. Use the supplied Level Editor tasks for Support and BesiegeField. Keep legacy editor Lift scores separate. | `EXP-2026W52-005` | - |
+| `T-2026W52-005` | 2026-12-23 | experiment | buildarena-machine-search | New compact rockets repeated above 13.7 km. Ranking beat uniform in the original eight-trial pools. Learned gains varied with tracking labels and did not establish transfer. | `EXP-2026W52-015`, `EXP-2026W52-016` | - |
+| `T-2026W52-006` | 2026-12-23 | experiment | buildarena-adaptive | 递归选择器在 2/5 次消融中改变了下一提案，资格增益为零。保留原始版本。 | `EXP-2026W52-018` | - |
+| `T-2026W52-007` | 2026-12-23 | experiment | buildarena-adaptive | 202 次实测。原版和两次自修改均为 11/16，独立复核 L3 中位 14527.62 m。 | `EXP-2026W52-021` | - |
+| `T-2026W52-008` | 2026-12-23 | decision | buildarena-adaptive | Pause BuildArena and successful setting repeats. Prioritize weak BesiegeField levels for future experiments. | `DISC-2026W43-001` | - |
+| `T-2026W52-009` | 2026-12-23 | experiment | besiegefield-autonomy | Corrected local action bindings, verified 233 trials and one Fly L1 win. Both updater proposals failed promotion. The baseline also chose the winning repair. | `EXP-2026W52-028` | - |
+| `T-2026W52-010` | 2026-12-23 | experiment | besiegefield-autonomy | Gearing diagnosis found restricted L0 placements, L1 trigger misses and a pre-grounding difference across runners. | `EXP-2026W52-029` | - |
+| `T-2026W52-011` | 2026-12-24 | experiment | besiegefield-autonomy | The 202-start Free Build search solved Gearing L1 during stage A. Neither updater proposal passed the native gain test. | `EXP-2026W52-030` | - |
+| `T-2026W52-012` | 2026-12-24 | experiment | besiegefield-autonomy | Three more wins came from a separate 17-start refinement. Keep U0 as the recommended stopping point. L0 won only under an excluded coordinate and contact change. | `EXP-2026W52-031` | - |
+| `T-2026W52-013` | 2026-12-24 | experiment | besiegefield-autonomy | The three-metric and progress-only sensitivity rules both retained U0. Delivery gained progress under U2, ordinary tuning and disabled recursion equally. | `EXP-2026W52-032` | - |
 <!-- TIMELINE:TABLE:END -->
 
 ---

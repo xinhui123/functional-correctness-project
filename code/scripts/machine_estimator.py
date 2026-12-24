@@ -63,7 +63,13 @@ def build_features(path, task, level):
     brace = kind == 7
     mass = np.array([WEIGHTS[int(k)] for k in kind])
     x, y, z = np.ptp(pos[wood], axis=0)
-    if task == "support":
+    if task == "transport":
+        wheels = kind == 2
+        if wheels.sum() < 4:
+            raise ValueError('Transport needs at least four powered wheels')
+        span = np.ptp(pos[wheels],axis=0)
+        features = [len(kind),wheels.sum(),mass.sum(),x,y,z,span[0],span[2]]
+    elif task == "support":
         along = 2 if z > GAPS[level] or z > x else 0
         span, width = (z, x) if along == 2 else (x, z)
         support = pos[wood] - pos[wood].mean(0)

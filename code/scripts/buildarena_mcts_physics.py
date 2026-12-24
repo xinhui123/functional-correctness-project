@@ -54,6 +54,24 @@ def prepare(run, directory, space, design, tracking_seed):
 
 
 class PhysicsGame(ObserverVerifiedGame):
+    def __enter__(self):
+        session=super().__enter__()
+        # Stopping a heavy bridge can also miss the default 50 ms toggle.
+        click=self.game.click
+        def held(name, *, hold=None):
+            if name=="POS_START_SIMU":
+                self.game.check()
+                width,height=self.game.gui.size()
+                from matrix_physics_console import LEVEL_POSITIONS
+                x,y=LEVEL_POSITIONS[name] if name in LEVEL_POSITIONS else self.game.config.POS_START_SIMU
+                self.game.gui.moveTo(int(x*width),int(y*height),_pause=False)
+                time.sleep(.55)
+                self.game.check(recover=False)
+                hold=hold or .25
+            click(name,hold=hold)
+        self.game.click=held
+        return session
+
     def confirm_start(self, job, source, timeout=8):
         """Observe the first click. Never toggle the simulation again to guess its state."""
         mid = job['id']
@@ -82,6 +100,8 @@ class PhysicsGame(ObserverVerifiedGame):
             if active!='false' or elapsed>=timeout:
                 native.write(evidence,dict(id=mid,confirmed=False,seconds=elapsed,request=state.get('id'),
                                            observed=active))
+                if active=='false' and hasattr(self.game,'screenshot'):
+                    self.game.screenshot(evidence.with_suffix('.png'))
                 raise TimeoutError(f'Besiege did not confirm simulation start for {mid}. '
                                    'The launch is recorded. No second click was sent.')
             time.sleep(.3)
@@ -89,6 +109,9 @@ class PhysicsGame(ObserverVerifiedGame):
     def measure(self, job, commit_launch):
         """Use the installed observer's endpoints. The search only consumes the native numerical trace."""
         self.load(job)
+        if job.get('category')=='support':
+            import support_bounds
+            support_bounds.ensure(self,job)
         duration, mid = job["duration_seconds"], job["id"]
         token = mid + "_" + uuid4().hex[:8]
         source = self.bridge.directory.parent/"captures"/token
@@ -99,12 +122,17 @@ class PhysicsGame(ObserverVerifiedGame):
             if armed["status"] != "armed" or before["machine"] != job["machine_name"]:
                 raise RuntimeError("Unexpected stopped machine at the telemetry start.")
             self.verify_scene(job, armed)
+            # Give the editor time to restore the UI after six camera renders.
+            # At low frame rates a short mouse-down may miss its entire update.
+            if job.get("category") == "support":
+                time.sleep(1.25)
+                self.game.screenshot(Path(job["directory"])/"game_stopped.png")
             self.check_stop()
             self.game.check()
             # Persist the physical slot before the irreversible click. A crash at that boundary
             # conservatively consumes the slot. Resume first looks for this exact native trace.
             commit_launch(str(source/"raw_telemetry.txt"))
-            self.game.click("POS_START_SIMU",hold=.20)
+            self.game.click("POS_START_SIMU",hold=.30 if job.get("category")=="support" else .20)
             self.started = True
             start = time.monotonic()
             self.confirm_start(job,source)

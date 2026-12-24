@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Besiege search results</title><style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#17334b;background:#f3f7fa}
+main{max-width:1290px;margin:3rem auto;padding:0 2%} h1{letter-spacing:-.04em;font-size:2.1rem;line-height:1.15}
+p{max-width:91ch} a{color:#076d88;text-underline-offset:3px}
+nav{display:flex;gap:1.25rem;flex-wrap:wrap} .stats{display:flex;flex-wrap:wrap;gap:1rem;margin:1.5rem 0}
+.stats>div{padding:1rem;flex:1;min-width:155px;background:white;border-radius:8px;border:1px solid #d5e1e9}
+b{display:block;font-size:1.65rem;color:#103a58} #search,select{border:1px solid #9db4c3;border-radius:5px;padding:.65rem;font-size:1rem}
+table{background:white;border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+td,th{padding:.68rem;text-align:left;border-bottom:1px solid #e0e9ef}td:nth-child(1){white-space:nowrap;font-weight:650}
+th{position:sticky;top:0;background:#17334b;color:white;white-space:nowrap}td:nth-child(n+4):nth-child(-n+6){text-align:right}
+tr.won td:first-child{border-left:4px solid #198363}tr.missing td:first-child,tr.check td:first-child{border-left:4px solid #cf743d}
+tr:hover{background:#eef7fa}.table{max-height:74vh;overflow:auto;margin:1rem 0}small{color:#456478;font-size:.85rem}
+[hidden]{display:none!important}
+#budget{background:#103a58;color:white;border:0;font-weight:600;margin:1.3rem 0 .15rem 0}
+#scope,#search{margin:.25rem 0;max-width:100%}.count{padding-left:1rem;white-space:nowrap}
+</style><main><nav><a href="machines.zip">Download machines</a><a href="README.md">Study notes</a>
+<a href="capped.csv">Equal trial counts</a><a href="first_use.csv">First use only</a><a href="study_means.csv">BuildArena means</a><a href="confirmations.csv">BuildArena repeats</a>
+<a href="field_confirmations.csv">Field repeats</a><a href="rings.csv">Ring checks</a><a href="recheck.csv">Audit</a></nav>
+<h1>Besiege search results</h1><small>22–23 December 2026 · Local development runs · Windows 1.90-25333</small><div><label for="budget">Comparison </label><select id="budget">
+<option value="all">All discovery trials</option><option value="limited">Equal scored trials per setting</option></select></div>
+<section data-view="limited" hidden>
+<div class="stats"><div><b>360</b>Scored trials per method</div>
+<div><b>5 / 9</b>BuildArena settings with eligible results</div>
+<div><b>12 / 19</b>Field settings with a native win</div>
+<div><b>8 / 19</b>Sol settings with a native win</div></div>
+<p>At this budget the search led on 4 BuildArena settings, Sol led on 4 and neither side qualified on 1.
+Trial counts apply to each side. Outcome counts show our search first, then Sol. Three Field ring settings require trajectory review.</p>
+<p>For each setting take the earliest scored attempts up to the smaller available count. The order includes uniform pilots.
+Sol uses final BuildArena inputs and Field samples in revision order. Training and development costs differ.
+A down arrow means lower is better. <a href="capped.csv">Inspect the included trials</a>.</p></section>
+<section data-view="all"><section class="stats"><div><b>1,297</b>Scores checked</div>
+<div><b>9 / 9</b>BuildArena settings with eligible results</div>
+<div><b>13 / 19</b>Field settings with a native win</div>
+<div><b>9 / 19</b>Sol settings with a native win</div></section>
+<p>Each peak links to its measured blueprint. A native win links to a winning Field trial. 3 ring settings need extra review.
+Eleven Field levels have no win trigger. A small distance to the target is better on the rows marked ↓.</p>
+<p>BuildArena shows unflagged passing peaks. Field peaks include failed attempts. Use the outcome column for goal completion.
+Sol uses reconstructed final BuildArena inputs and archived Field revisions. The search had more attempts and used development feedback.</p>
+<p>Counting only the first use of each layout across levels and excluding archival matches leaves every BuildArena peak unchanged and 7 Field settings with a win. See <a href="overlap.csv">layout history</a> for the exact matches.</p></section>
+<input id="search" type="search" placeholder="Find a task or metric" aria-label="Search results">
+<select id="scope" aria-label="Filter results"><option value="">All 39 settings</option>
+<option value="build">BuildArena</option><option value="field">BesiegeField</option><option value="won">Native wins without a ring warning</option>
+<option value="check">Review ring path</option><option value="missing">Unsolved</option><option value="score">Score only</option></select>
+<small class="count" aria-live="polite" id="count"></small>
+<div class="table"><table><thead><tr><th>Task</th><th>Benchmark</th><th>Measure</th><th>Trials</th>
+<th>Search peak</th><th>Sol peak</th><th>Outcome</th></tr></thead><tbody data-view="all"><tr class="build" data-c="build"><td>Lift L1</td><td>BuildArena</td><td>effective propulsion force ↑</td><td>14</td><td><a href="../../outputs/fast/n7/radials/machines/lift_soft_mcts_native_0_sim/simulation/mc3252f9051ea943/mc3252f9051ea943_sim.bsg">5.22</a></td><td>4.70</td><td>13/14 eligible</td></tr>
+<tr class="build" data-c="build"><td>Lift L2</td><td>BuildArena</td><td>max height ↑</td><td>76</td><td><a href="../../outputs/fast/n7/tunem/machines/lift_medium_mcts_native_0_sim/simulation/mcb286c89859d74a/mcb286c89859d74a_sim.bsg">14,858.55</a></td><td>3,431.22</td><td>56/76 eligible</td></tr>
+<tr class="build" data-c="build"><td>Lift L3</td><td>BuildArena</td><td>max height ↑</td><td>176</td><td><a href="../../outputs/fast/n7/tightenh/machines/lift_hard_mcts_native_0_sim/simulation/mc7861df5e205944/mc7861df5e205944_sim.bsg">13,783.66</a></td><td>10,923.10</td><td>98/176 eligible</td></tr>
+<tr class="build" data-c="build"><td>Support L1</td><td>BuildArena</td><td>ballast max weight at threshold ↑</td><td>24</td><td><a href="../../outputs/fast/n7/girders/machines/support_soft_mcts_native_0_sim/simulation/mc6c84e519d2464b/mc6c84e519d2464b_sim.bsg">1,500.00</a></td><td>796.35</td><td>12/24 eligible · peak hold 15.60 s</td></tr>
+<tr class="build" data-c="build"><td>Support L2</td><td>BuildArena</td><td>ballast max weight at threshold ↑</td><td>24</td><td><a href="../../outputs/fast/n7/scaledm/machines/support_medium_mcts_native_0_sim/simulation/mc4e0e496aa2364d/mc4e0e496aa2364d_sim.bsg">1,500.00</a></td><td>581.07</td><td>16/24 eligible · peak hold 16.16 s</td></tr>
+<tr class="build" data-c="build"><td>Support L3</td><td>BuildArena</td><td>ballast max weight at threshold ↑</td><td>100</td><td><a href="../../outputs/fast/n2/sr/machines/support_hard_mcts_native_0_sim/simulation/mcf4a1c4fe20f247/mcf4a1c4fe20f247_sim.bsg">1,500.00</a></td><td>493.37</td><td>66/100 eligible · peak hold 16.28 s</td></tr>
+<tr class="build" data-c="build"><td>Transport L1</td><td>BuildArena</td><td>max transport distance ↑</td><td>29</td><td><a href="../../outputs/fast/n7/drives/machines/transport_soft_mcts_native_0_sim/simulation/mcf31d5695de6e4b/mcf31d5695de6e4b_sim_1.bsg">14.92</a></td><td>16.33</td><td>20/29 eligible · <a href="../../outputs/fast/n7/drives/machines/transport_soft_mcts_native_0_sim/simulation/mc12f52b38c8b742/mc12f52b38c8b742_sim_1.bsg">16 stops</a></td></tr>
+<tr class="build" data-c="build"><td>Transport L2</td><td>BuildArena</td><td>max transport distance ↑</td><td>25</td><td><a href="../../outputs/fast/n7/drivem/machines/transport_medium_mcts_native_0_sim/simulation/mc9a144d426f9840/mc9a144d426f9840_sim_1.bsg">41.58</a></td><td>–</td><td>13/25 eligible · <a href="../../outputs/fast/n7/brakem/machines/transport_medium_mcts_native_0_sim/simulation/mc5b1288ec71444a/mc5b1288ec71444a_sim_1.bsg">8 stops</a></td></tr>
+<tr class="build" data-c="build"><td>Transport L3</td><td>BuildArena</td><td>max transport distance ↑</td><td>33</td><td><a href="../../outputs/fast/n7/driveh/machines/transport_hard_mcts_native_0_sim/simulation/mc9e2c8379950246/mc9e2c8379950246_sim_1.bsg">38.23</a></td><td>17.33</td><td>24/33 eligible · <a href="../../outputs/fast/n7/preciseh/machines/transport_hard_mcts_native_0_sim/simulation/mc156385e37fa243/mc156385e37fa243_sim_1.bsg">13 stops</a></td></tr>
+<tr class="score" data-c="score"><td>Movement L1</td><td>BesiegeField</td><td>root endpoint displacement ↑</td><td>32</td><td><a href="../../outputs/fast/n4/m1l/m13/mscfc4d3f43c74.bsg">130.10</a></td><td>118.10</td><td>Score only · replay median 58.10</td></tr>
+<tr class="score" data-c="score"><td>Movement L2</td><td>BesiegeField</td><td>root endpoint displacement ↑</td><td>32</td><td><a href="../../outputs/fast/field/roadprior__car_level2/3/ms9fd377815d10.bsg">76.10</a></td><td>67.70</td><td>Score only · replay median 49.20</td></tr>
+<tr class="score" data-c="score"><td>Movement L3</td><td>BesiegeField</td><td>root endpoint displacement ↑</td><td>32</td><td><a href="../../outputs/fast/field/roadprior__car_level3/2/ms33afac3a08eb.bsg">70.40</a></td><td>38.90</td><td>Score only · replay median 25.90</td></tr>
+<tr class="score" data-c="score"><td>Movement L4</td><td>BesiegeField</td><td>root endpoint displacement ↑</td><td>32</td><td><a href="../../outputs/fast/n4/m4l/m47/ms50226496cba0.bsg">93.80</a></td><td>84.80</td><td>Score only · replay median 39.60</td></tr>
+<tr class="won" data-c="won"><td>Movement L5</td><td>BesiegeField</td><td>root endpoint displacement ↑</td><td>3</td><td><a href="../../outputs/fast/field/car_level5/1/ms2b234faf58e9.bsg">175.20</a></td><td>174.70</td><td><a href="../../outputs/fast/field/car_level5/1/ms2b234faf58e9.bsg">3 native wins</a> · 3/3 reruns won</td></tr>
+<tr class="score" data-c="score"><td>Catapult L1</td><td>BesiegeField</td><td>fitted boulder range ↑</td><td>99</td><td><a href="../../outputs/fast/field/pivot1__catapult_level1/12/ms9bfe2bb4f3b8.bsg">90.34</a></td><td>55.16</td><td>Score only · replay median 55.57</td></tr>
+<tr class="score" data-c="score"><td>Catapult L2</td><td>BesiegeField</td><td>fitted boulder range ↑</td><td>10</td><td><a href="../../outputs/fast/field/aim2__catapult_level2/1/ms76184bb3f28b.bsg">66.15</a></td><td>79.48</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L3</td><td>BesiegeField</td><td>fitted boulder range ↑</td><td>6</td><td><a href="../../outputs/fast/field/aim1__catapult_level3/0/ms852f4cb7dcd1.bsg">61.75</a></td><td>39.41</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L4</td><td>BesiegeField</td><td>fitted boulder range ↑</td><td>6</td><td><a href="../../outputs/fast/field/aim1__catapult_level4/1/msfee77044c5f1.bsg">69.83</a></td><td>28.50</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L5</td><td>BesiegeField</td><td>fitted boulder range ↑</td><td>10</td><td><a href="../../outputs/fast/field/aim2__catapult_level5/1/ms412ee48b1edc.bsg">67.50</a></td><td>56.40</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L6</td><td>BesiegeField</td><td>fitted boulder range ↑</td><td>6</td><td><a href="../../outputs/fast/field/aim1__catapult_level6/1/msa1cf0330b91b.bsg">67.27</a></td><td>63.13</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L7</td><td>BesiegeField</td><td>fitted boulder range ↑</td><td>10</td><td><a href="../../outputs/fast/field/aim2__catapult_level7/1/msa59efec91989.bsg">59.80</a></td><td>62.44</td><td>Score only</td></tr>
+<tr class="won" data-c="won"><td>Catapult L8</td><td>BesiegeField</td><td>terminal boulder trigger separation ↓</td><td>6</td><td><a href="../../outputs/fast/field/aim1__catapult_level8/0/ms85e34c80d576.bsg">9.70</a></td><td>10.30</td><td><a href="../../outputs/fast/field/aim1__catapult_level8/0/ms85e34c80d576.bsg">2 native wins</a> · 3/3 reruns won</td></tr>
+<tr class="check" data-c="check"><td>Catapult L9</td><td>BesiegeField</td><td>terminal boulder trigger separation ↓</td><td>10</td><td><a href="../../outputs/fast/field/aim1__catapult_level9/0/ms297ba6ff373a.bsg">10.60</a></td><td>12.80</td><td><a href="../../outputs/fast/field/aim1__catapult_level9/0/ms297ba6ff373a.bsg">2 native wins</a> · review ring path · 0/3 reruns won</td></tr>
+<tr class="check" data-c="check"><td>Catapult L10</td><td>BesiegeField</td><td>terminal boulder trigger separation ↓</td><td>10</td><td><a href="../../outputs/fast/field/aim2__catapult_level10/1/ms2ddf1de2a884.bsg">11.30</a></td><td>19.00</td><td><a href="../../outputs/fast/field/aim2__catapult_level10/1/ms2ddf1de2a884.bsg">1 native wins</a> · review ring path · 0/3 reruns won</td></tr>
+<tr class="check" data-c="check"><td>Catapult L11</td><td>BesiegeField</td><td>terminal boulder trigger separation ↓</td><td>10</td><td><a href="../../outputs/fast/field/aim2__catapult_level11/0/ms8b8ca4f65271.bsg">16.20</a></td><td>25.70</td><td><a href="../../outputs/fast/field/aim2__catapult_level11/0/ms8b8ca4f65271.bsg">4 native wins</a> · review ring path · 3/3 reruns won</td></tr>
+<tr class="won" data-c="won"><td>Delivery L1</td><td>BesiegeField</td><td>payload endpoint displacement ↑</td><td>10</td><td><a href="../../outputs/fast/field/roads2__delivery_level1/0/ms5a3d9f82557e.bsg">46.40</a></td><td>46.30</td><td><a href="../../outputs/fast/field/roads2__delivery_level1/0/ms5a3d9f82557e.bsg">9 native wins</a> · 3/3 reruns won</td></tr>
+<tr class="won" data-c="won"><td>Delivery L2</td><td>BesiegeField</td><td>payload endpoint displacement ↑</td><td>10</td><td><a href="../../outputs/fast/field/roads2__delivery_level2/2/ms624722b3cdd3.bsg">60.80</a></td><td>46.40</td><td><a href="../../outputs/fast/field/roads2__delivery_level2/1/msaa1d274a2c1b.bsg">3 native wins</a> · 3/3 reruns won</td></tr>
+<tr class="won" data-c="won"><td>Delivery L3</td><td>BesiegeField</td><td>payload endpoint displacement ↑</td><td>15</td><td><a href="../../outputs/fast/field/drive1__delivery_level3/1/ms9d46a42bedc4.bsg">46.20</a></td><td>46.40</td><td><a href="../../outputs/fast/field/drive1__delivery_level3/1/ms9d46a42bedc4.bsg">10 native wins</a> · 3/3 reruns won</td></tr>
+<tr class="won" data-c="won"><td>Delivery L4</td><td>BesiegeField</td><td>payload endpoint displacement ↑</td><td>34</td><td><a href="../../outputs/fast/field/hill1__delivery_level4/14/ms74fced9d006b.bsg">67.50</a></td><td>38.20</td><td><a href="../../outputs/fast/field/hill1__delivery_level4/22/msd1822d6a1801.bsg">2 native wins</a> · 0/3 reruns won</td></tr>
+<tr class="won" data-c="won"><td>Delivery L8</td><td>BesiegeField</td><td>payload endpoint displacement ↑</td><td>34</td><td><a href="../../outputs/fast/field/hill1__delivery_level8/16/msb41a506b26bb.bsg">44.90</a></td><td>41.90</td><td><a href="../../outputs/fast/field/hill1__delivery_level8/5/ms9e0f9ecbe233.bsg">3 native wins</a> · 0/3 reruns won</td></tr>
+<tr class="missing" data-c="missing"><td>Delivery L9</td><td>BesiegeField</td><td>payload endpoint displacement ↑</td><td>47</td><td><a href="../../outputs/fast/field/turn1__delivery_level9/6/msfa45cda708a0.bsg">77.70</a></td><td>19.80</td><td>Unsolved</td></tr>
+<tr class="missing" data-c="missing"><td>Fetch L1</td><td>BesiegeField</td><td>payload endpoint displacement ↑</td><td>29</td><td><a href="../../outputs/fast/field/well1__fetch_level1/9/ms0b61b75d8626.bsg">6.60</a></td><td>0.00</td><td>Unsolved</td></tr>
+<tr class="won" data-c="won"><td>Jump L1</td><td>BesiegeField</td><td>max root height ↑</td><td>15</td><td><a href="../../outputs/fast/field/air1__jump_level1/4/msab516b968133.bsg">512.97</a></td><td>539.60</td><td><a href="../../outputs/fast/field/air1__jump_level1/8/ms25026f81db31.bsg">2 native wins</a> · 2/3 reruns won</td></tr>
+<tr class="won" data-c="won"><td>Lift L1</td><td>BesiegeField</td><td>max payload height ↑</td><td>27</td><td><a href="../../outputs/fast/field/crowns1__lift_level1/7/ms739d5810d8a0.bsg">14.00</a></td><td>27.60</td><td><a href="../../outputs/fast/field/crowns1__lift_level1/7/ms739d5810d8a0.bsg">20 native wins</a> · 3/3 reruns won</td></tr>
+<tr class="won" data-c="won"><td>Lift L5</td><td>BesiegeField</td><td>max payload height ↑</td><td>15</td><td><a href="../../outputs/fast/field/air1__lift_level5/0/ms4f897ce55fb8.bsg">8.05</a></td><td>7.27</td><td><a href="../../outputs/fast/field/air1__lift_level5/0/ms4f897ce55fb8.bsg">5 native wins</a> · 2/3 reruns won</td></tr>
+<tr class="missing" data-c="missing"><td>Fly L1</td><td>BesiegeField</td><td>max root height ↑</td><td>15</td><td><a href="../../outputs/fast/field/air1__fly_level1/0/msde1a211c5bb4.bsg">2.02</a></td><td>2.02</td><td>Unsolved · archive overlap</td></tr>
+<tr class="missing" data-c="missing"><td>Fly L2</td><td>BesiegeField</td><td>max root height ↑</td><td>3</td><td><a href="../../outputs/fast/field/fly_level2/0/ms49ef0b0ebd95.bsg">1.02</a></td><td>9.02</td><td>Unsolved</td></tr>
+<tr class="missing" data-c="missing"><td>Gearing L0</td><td>BesiegeField</td><td>native win ↑</td><td>2</td><td><a href="../../outputs/fast/field/cogplate_level0/0/msae977eddcdbd.bsg">0.00</a></td><td>0.00</td><td>Unsolved · archive overlap</td></tr>
+<tr class="missing" data-c="missing"><td>Gearing L1</td><td>BesiegeField</td><td>native win ↑</td><td>3</td><td><a href="../../outputs/fast/field/cogplate_level1/0/ms65adb35e4e3f.bsg">0.00</a></td><td>0.00</td><td>Unsolved</td></tr></tbody><tbody data-view="limited" hidden><tr class="build" data-c="build"><td>Lift L1</td><td>BuildArena</td><td>effective propulsion force &uarr;</td><td>5</td><td>4.96</td><td>4.70</td><td>4 vs 5 eligible trials</td></tr>
+<tr class="build" data-c="build"><td>Lift L2</td><td>BuildArena</td><td>max height &uarr;</td><td>5</td><td>3,619.68</td><td>3,431.22</td><td>2 vs 5 eligible trials</td></tr>
+<tr class="build" data-c="build"><td>Lift L3</td><td>BuildArena</td><td>max height &uarr;</td><td>5</td><td>–</td><td>10,923.10</td><td>0 vs 4 eligible trials</td></tr>
+<tr class="build" data-c="build"><td>Support L1</td><td>BuildArena</td><td>ballast max weight at threshold &uarr;</td><td>5</td><td>856.15</td><td>796.35</td><td>3 vs 5 eligible trials</td></tr>
+<tr class="build" data-c="build"><td>Support L2</td><td>BuildArena</td><td>ballast max weight at threshold &uarr;</td><td>5</td><td>1,398.34</td><td>581.07</td><td>4 vs 5 eligible trials</td></tr>
+<tr class="build" data-c="build"><td>Support L3</td><td>BuildArena</td><td>ballast max weight at threshold &uarr;</td><td>5</td><td>469.45</td><td>493.37</td><td>2 vs 5 eligible trials</td></tr>
+<tr class="build" data-c="build"><td>Transport L1</td><td>BuildArena</td><td>max transport distance &uarr;</td><td>5</td><td>–</td><td>16.33</td><td>0 vs 0 completed routes</td></tr>
+<tr class="build" data-c="build"><td>Transport L2</td><td>BuildArena</td><td>max transport distance &uarr;</td><td>3</td><td>–</td><td>–</td><td>0 vs 0 completed routes</td></tr>
+<tr class="build" data-c="build"><td>Transport L3</td><td>BuildArena</td><td>max transport distance &uarr;</td><td>5</td><td>–</td><td>17.33</td><td>0 vs 0 completed routes</td></tr>
+<tr class="score" data-c="score"><td>Movement L1</td><td>BesiegeField</td><td>root endpoint displacement &uarr;</td><td>20</td><td>130.10</td><td>118.10</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Movement L2</td><td>BesiegeField</td><td>root endpoint displacement &uarr;</td><td>20</td><td>76.10</td><td>67.70</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Movement L3</td><td>BesiegeField</td><td>root endpoint displacement &uarr;</td><td>20</td><td>70.40</td><td>38.90</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Movement L4</td><td>BesiegeField</td><td>root endpoint displacement &uarr;</td><td>20</td><td>93.80</td><td>84.80</td><td>Score only</td></tr>
+<tr class="won" data-c="won"><td>Movement L5</td><td>BesiegeField</td><td>root endpoint displacement &uarr;</td><td>3</td><td>175.20</td><td>51.20</td><td>3 vs 0 native wins</td></tr>
+<tr class="score" data-c="score"><td>Catapult L1</td><td>BesiegeField</td><td>fitted boulder range &uarr;</td><td>8</td><td>59.51</td><td>55.16</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L2</td><td>BesiegeField</td><td>fitted boulder range &uarr;</td><td>10</td><td>66.15</td><td>79.48</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L3</td><td>BesiegeField</td><td>fitted boulder range &uarr;</td><td>6</td><td>61.75</td><td>36.23</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L4</td><td>BesiegeField</td><td>fitted boulder range &uarr;</td><td>6</td><td>69.83</td><td>7.91</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L5</td><td>BesiegeField</td><td>fitted boulder range &uarr;</td><td>10</td><td>67.50</td><td>56.40</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L6</td><td>BesiegeField</td><td>fitted boulder range &uarr;</td><td>6</td><td>67.27</td><td>22.54</td><td>Score only</td></tr>
+<tr class="score" data-c="score"><td>Catapult L7</td><td>BesiegeField</td><td>fitted boulder range &uarr;</td><td>10</td><td>59.80</td><td>24.99</td><td>Score only</td></tr>
+<tr class="won" data-c="won"><td>Catapult L8</td><td>BesiegeField</td><td>terminal boulder trigger separation &darr;</td><td>6</td><td>9.70</td><td>10.30</td><td>2 vs 2 native wins</td></tr>
+<tr class="check" data-c="check"><td>Catapult L9</td><td>BesiegeField</td><td>terminal boulder trigger separation &darr;</td><td>10</td><td>10.60</td><td>12.80</td><td>2 vs 0 native wins &middot; review ring path</td></tr>
+<tr class="check" data-c="check"><td>Catapult L10</td><td>BesiegeField</td><td>terminal boulder trigger separation &darr;</td><td>10</td><td>11.30</td><td>19.00</td><td>1 vs 0 native wins &middot; review ring path</td></tr>
+<tr class="check" data-c="check"><td>Catapult L11</td><td>BesiegeField</td><td>terminal boulder trigger separation &darr;</td><td>10</td><td>16.20</td><td>25.70</td><td>4 vs 0 native wins &middot; review ring path</td></tr>
+<tr class="won" data-c="won"><td>Delivery L1</td><td>BesiegeField</td><td>payload endpoint displacement &uarr;</td><td>9</td><td>46.40</td><td>46.30</td><td>8 vs 5 native wins</td></tr>
+<tr class="won" data-c="won"><td>Delivery L2</td><td>BesiegeField</td><td>payload endpoint displacement &uarr;</td><td>10</td><td>60.80</td><td>46.40</td><td>3 vs 2 native wins</td></tr>
+<tr class="won" data-c="won"><td>Delivery L3</td><td>BesiegeField</td><td>payload endpoint displacement &uarr;</td><td>5</td><td>46.20</td><td>46.40</td><td>4 vs 5 native wins</td></tr>
+<tr class="won" data-c="won"><td>Delivery L4</td><td>BesiegeField</td><td>payload endpoint displacement &uarr;</td><td>20</td><td>54.40</td><td>38.20</td><td>1 vs 0 native wins</td></tr>
+<tr class="won" data-c="won"><td>Delivery L8</td><td>BesiegeField</td><td>payload endpoint displacement &uarr;</td><td>16</td><td>30.40</td><td>41.90</td><td>2 vs 1 native wins</td></tr>
+<tr class="missing" data-c="missing"><td>Delivery L9</td><td>BesiegeField</td><td>payload endpoint displacement &uarr;</td><td>18</td><td>63.60</td><td>19.80</td><td>0 vs 0 native wins</td></tr>
+<tr class="missing" data-c="missing"><td>Fetch L1</td><td>BesiegeField</td><td>payload endpoint displacement &uarr;</td><td>12</td><td>6.00</td><td>0.00</td><td>0 vs 0 native wins</td></tr>
+<tr class="missing" data-c="missing"><td>Jump L1</td><td>BesiegeField</td><td>max root height &uarr;</td><td>10</td><td>512.97</td><td>539.60</td><td>0 vs 4 native wins</td></tr>
+<tr class="won" data-c="won"><td>Lift L1</td><td>BesiegeField</td><td>max payload height &uarr;</td><td>6</td><td>13.67</td><td>27.60</td><td>6 vs 5 native wins</td></tr>
+<tr class="won" data-c="won"><td>Lift L5</td><td>BesiegeField</td><td>max payload height &uarr;</td><td>13</td><td>8.05</td><td>7.27</td><td>4 vs 2 native wins</td></tr>
+<tr class="missing" data-c="missing"><td>Fly L1</td><td>BesiegeField</td><td>max root height &uarr;</td><td>15</td><td>2.02</td><td>2.02</td><td>0 vs 0 native wins</td></tr>
+<tr class="missing" data-c="missing"><td>Fly L2</td><td>BesiegeField</td><td>max root height &uarr;</td><td>3</td><td>1.02</td><td>2.02</td><td>0 vs 0 native wins</td></tr>
+<tr class="missing" data-c="missing"><td>Gearing L0</td><td>BesiegeField</td><td>native win &uarr;</td><td>2</td><td>0.00</td><td>0.00</td><td>0 vs 0 native wins</td></tr>
+<tr class="missing" data-c="missing"><td>Gearing L1</td><td>BesiegeField</td><td>native win &uarr;</td><td>3</td><td>0.00</td><td>0.00</td><td>0 vs 0 native wins</td></tr></tbody></table></div><p>Support hits the 1,500 load cap before the end of the run. A peak can precede collapse.
+Transport reports maximum displacement. Stops use a 2 m endpoint tolerance and require a return on L3.</p>
+<script>
+const s=document.querySelector('#search'),c=document.querySelector('#scope')
+const budget=document.querySelector('#budget')
+function filter(){
+let shown=0
+document.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==budget.value)
+document.querySelectorAll('tbody tr').forEach(r=>{
+let group=c.value
+r.hidden=!r.textContent.toLowerCase().includes(s.value.trim().toLowerCase())||
+(group!=='' && (group==='field'?r.dataset.c==='build':group!==r.dataset.c))
+if(!r.hidden && !r.parentElement.hidden)shown++
+})
+document.querySelector('#count').textContent=shown+' of 39 settings'
+document.querySelector('.table').scrollTop=0
+}
+budget.addEventListener('change',filter)
+s.addEventListener('input',filter)
+c.addEventListener('change',filter)
+filter()
+</script></main></html>

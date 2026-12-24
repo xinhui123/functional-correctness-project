@@ -1,0 +1,207 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Machine version="1" bsgVersion="1.4" name="mc0e728a85102647_sim">
+    
+    <Global>
+        <Position x="0" y="5" z="0" />
+        <Rotation x="0" y="0" z="0" w="1" />
+    </Global>
+    
+    <Data>
+        <StringArray key="lua_files">LuaRoot/main.lua</StringArray>
+        <StringArray key="lua_data">local matrix_rows = {}
+local matrix_done = false
+local function matrix_emit(value)
+  if not matrix_done then table.insert(matrix_rows, value) end
+end
+-- Created 23/12/2026 15:33:44
+local frame_count = 0
+local refresh_rate = 25
+-- Start of the control configuration
+local alpha1 = machine.new_key_emulator('Alpha1')
+-- End of the control configuration
+local function play()
+  end
+local function update()
+  end
+local function late_update()
+  end
+local function fixed_update()
+  -- frame-rate independent update (called 100 times per second)
+  frame_count = frame_count + 1
+  current_time = frame_count / 100
+  if matrix_done then return end
+  -- Start of the control sequence
+  if current_time  &gt;= 2.0 then alpha1.start() end
+  if current_time  &gt;= 32.0 then alpha1.stop() end
+  -- End of the control sequence
+  -- Print the position of the starting block every 1/5 seconds
+  if frame_count % (100 / refresh_rate) == 0 then
+    machine_info = machine.get_machine_info()
+    block_2 = machine_info.get_block_info("SingleWoodenBlock_2cfbc572")
+    position_2 = block_2.position()
+    matrix_emit(string.format("%.2f, %s, %.1f, %.1f, %.1f", current_time, "ID_2", position_2.x, position_2.y, position_2.z))
+    block_5 = machine_info.get_block_info("WaterCannon_b01ec143")
+    position_5 = block_5.position()
+    burn_5 = block_5.burning()
+    matrix_emit(string.format("%.2f, %s, %s", current_time, "ID_5", tostring(burn_5)))
+    matrix_emit(string.format("%.2f, %s, %.1f, %.1f, %.1f", current_time, "ID_5", position_5.x, position_5.y, position_5.z))
+    block_6 = machine_info.get_block_info("Torch_dd01f8c8")
+    position_6 = block_6.position()
+    matrix_emit(string.format("%.2f, %s, %.1f, %.1f, %.1f", current_time, "ID_6", position_6.x, position_6.y, position_6.z))
+    block_9 = machine_info.get_block_info("WaterCannon_3fec538b")
+    position_9 = block_9.position()
+    burn_9 = block_9.burning()
+    matrix_emit(string.format("%.2f, %s, %s", current_time, "ID_9", tostring(burn_9)))
+    matrix_emit(string.format("%.2f, %s, %.1f, %.1f, %.1f", current_time, "ID_9", position_9.x, position_9.y, position_9.z))
+    end
+  if frame_count &gt;= 3000 and not matrix_done then
+    matrix_done = true
+    print("MATRIX_BEGIN mc0e728a85102647\n" .. table.concat(matrix_rows, "\n") .. "\nMATRIX_END mc0e728a85102647")
+    for matrix_pad = 1, 22 do print(" ") end
+  end
+  end
+local function on_gui()
+  end
+return {play = play, update = update, late_update = late_update, fixed_update = fixed_update, on_gui = on_gui} 
+</StringArray>
+        <StringArray key="lua_modules_names">default</StringArray>
+        <StringArray key="lua_modules_paths">LuaRoot/main.lua</StringArray>
+        <Boolean key="lua">True</Boolean>
+        <StringArray key="requiredMods" />
+    </Data>
+    
+    <Blocks>
+        <Block id="0" guid="103be6b0-fde7-4549-a56e-58efadd9e468">
+            <Transform>
+                <Position x="0.0" y="0.0" z="0.0" />
+                <Rotation x="-0.0" y="-0.0" z="-0.0" w="1.0" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                <Integer key="bmt-version">1</Integer>
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">StartingBlock_103be6b0</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="2cfbc572-4088-476f-a57c-33e8668013c1">
+            <Transform>
+                <Position x="0.0" y="0.5" z="0.0" />
+                <Rotation x="0.7071067811865475" y="-0.0" z="-0.0" w="-0.7071067811865476" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_2cfbc572</String>
+            </Data>
+        </Block>
+        <Block id="56" guid="603deaf1-e847-4135-9fb2-c78556e1585d">
+            <Transform>
+                <Position x="0.5031" y="-0.4289" z="0.0" />
+                <Rotation x="0.0030853255836585237" y="0.7071000500396266" z="0.003085325583658525" w="0.7071000500396271" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                <StringArray key="bmt-shoot"><String>Alpha1</String></StringArray>
+                <Boolean key="bmt-hold-to-fire">True</Boolean>
+                <Single key="bmt-strength">4</Single>
+                
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">WaterCannon_603deaf1</String>
+            </Data>
+        </Block>
+        <Block id="47" guid="ac10a31b-1eaf-44c6-89d0-3dc3baa72b3a">
+            <Transform>
+                <Position x="0.5031" y="1.4289" z="-0.012599999999999889" />
+                <Rotation x="-0.7071067811865477" y="-3.3306690738754696e-16" z="-0.7071067811865475" w="1.9626155733547184e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">Torch_ac10a31b</String>
+            </Data>
+        </Block>
+        <Block id="56" guid="b01ec143-6744-4fef-8985-5f92e24aea57">
+            <Transform>
+                <Position x="-0.5031" y="-0.4289" z="0.0" />
+                <Rotation x="0.0030853255836585237" y="0.7071000500396266" z="-0.003085325583658525" w="-0.7071000500396271" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                <StringArray key="bmt-shoot"><String>Alpha1</String></StringArray>
+                <Boolean key="bmt-hold-to-fire">True</Boolean>
+                <Single key="bmt-strength">4</Single>
+                
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">WaterCannon_b01ec143</String>
+            </Data>
+        </Block>
+        <Block id="47" guid="dd01f8c8-572a-40c6-8157-ef6495fc57bb">
+            <Transform>
+                <Position x="-0.5031" y="1.4289" z="0.012600000000000111" />
+                <Rotation x="-0.7071067811865477" y="3.3306690738754696e-16" z="0.7071067811865475" w="1.9626155733547184e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">Torch_dd01f8c8</String>
+            </Data>
+        </Block>
+        <Block id="56" guid="09f4f87b-f63a-4b4c-97cb-77bc31d582fa">
+            <Transform>
+                <Position x="0.0" y="-0.4289" z="0.5031" />
+                <Rotation x="-0.0" y="-0.0" z="0.004363309284746571" w="0.9999904807207345" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                <StringArray key="bmt-shoot"><String>Alpha1</String></StringArray>
+                <Boolean key="bmt-hold-to-fire">True</Boolean>
+                <Single key="bmt-strength">4</Single>
+                
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">WaterCannon_09f4f87b</String>
+            </Data>
+        </Block>
+        <Block id="47" guid="17af221f-f4cd-45bd-8d03-c98e76c193f6">
+            <Transform>
+                <Position x="0.0126" y="1.4288999999999998" z="0.5031000000000001" />
+                <Rotation x="-0.0" y="-0.0" z="-1.0" w="0.0" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">Torch_17af221f</String>
+            </Data>
+        </Block>
+        <Block id="56" guid="3fec538b-b20f-4019-83d5-109f1bf1ee9b">
+            <Transform>
+                <Position x="0.0" y="-0.4289" z="-0.5031" />
+                <Rotation x="-0.004363309284746582" y="-0.9999904807207346" z="-0.0" w="0.0" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                <StringArray key="bmt-shoot"><String>Alpha1</String></StringArray>
+                <Boolean key="bmt-hold-to-fire">True</Boolean>
+                <Single key="bmt-strength">4</Single>
+                
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">WaterCannon_3fec538b</String>
+            </Data>
+        </Block>
+        <Block id="47" guid="e6f6e089-7317-4f5e-bab5-8775e42d4349">
+            <Transform>
+                <Position x="-0.0126" y="1.4289" z="-0.5030999999999999" />
+                <Rotation x="-1.0" y="-0.0" z="-0.0" w="2.2204460492503136e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">Torch_e6f6e089</String>
+            </Data>
+        </Block>
+    </Blocks>
+</Machine>

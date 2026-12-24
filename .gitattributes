@@ -1,4 +1,13 @@
 # Replay receipts reference the original byte hashes, including line endings.
-outputs/fast/** -text
+outputs/fast/** -text whitespace=cr-at-eol
 outputs/mcts/** -text
 outputs/bf_*/** -text
+
+# The winning blueprints and immutable search pools are verified byte for byte.
+*.bsg -text -diff
+*.sqlite binary
+code/scripts/field_autonomy/*.py text eol=lf
+code/scripts/field_*.py text eol=lf
+code/scripts/run_field_*.py text eol=lf
+code/configs/besiegefield_focus*.json text eol=lf
+reports/field_autonomy_20261223/plan.json -text

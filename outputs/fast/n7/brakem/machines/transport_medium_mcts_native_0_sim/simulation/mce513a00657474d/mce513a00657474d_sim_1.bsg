@@ -1,0 +1,635 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Machine version="1" bsgVersion="1.4" name="mce513a00657474d_sim_1">
+    
+    <Global>
+        <Position x="2.1662888285368908e-16" y="5.0" z="-1.3539305178355567e-16" />
+        <Rotation x="0" y="0" z="0" w="1" />
+    </Global>
+    
+    <Data>
+        <StringArray key="lua_files">LuaRoot/main.lua</StringArray>
+        <StringArray key="lua_data">local matrix_rows = {}
+local matrix_done = false
+local function matrix_emit(value)
+  if not matrix_done then table.insert(matrix_rows, value) end
+end
+-- Created 22/12/2026 23:28:13
+local frame_count = 0
+local refresh_rate = 25
+local ballast_ref_key = "Ballast_80d49656"
+local mass_min = 5.0
+local mass_max = 50.0
+local ramp_duration = 2.0
+-- Start of the control configuration
+local alpha1 = machine.new_key_emulator('Alpha1')
+-- End of the control configuration
+local function play()
+  ballast_control = machine.get_refs_control(ballast_ref_key)
+  end
+local function update()
+  end
+local function late_update()
+  end
+local function fixed_update()
+  -- frame-rate independent update (called 100 times per second)
+  frame_count = frame_count + 1
+  current_time = frame_count / 100
+  if matrix_done then return end
+  -- Start of the control sequence
+  local t = math.max(math.min((current_time - 0.5) / ramp_duration, 1.0), 0.005)
+  mass_value = mass_min + (mass_max - mass_min) * t
+  ballast_control.set_slider("mass", mass_value)
+  if current_time  &gt;= 2.0 then alpha1.start() end
+  if current_time  &gt;= 3.6 then alpha1.stop() end
+  -- End of the control sequence
+  -- Print the position of the starting block every 1/5 seconds
+  if frame_count % (100 / refresh_rate) == 0 then
+    machine_info = machine.get_machine_info()
+    block_1 = machine_info.get_block_info(0)
+    position_1 = block_1.position()
+    matrix_emit(string.format("%.2f, %s, %.1f, %.1f, %.1f", current_time, "ID_1", position_1.x, position_1.y, position_1.z))
+    block_10 = machine_info.get_block_info("Wheel_078f7c71")
+    position_10 = block_10.position()
+    matrix_emit(string.format("%.2f, %s, %.1f, %.1f, %.1f", current_time, "ID_10", position_10.x, position_10.y, position_10.z))
+    block_12 = machine_info.get_block_info("Wheel_3de0985b")
+    position_12 = block_12.position()
+    matrix_emit(string.format("%.2f, %s, %.1f, %.1f, %.1f", current_time, "ID_12", position_12.x, position_12.y, position_12.z))
+    block_14 = machine_info.get_block_info("Wheel_198e78f0")
+    position_14 = block_14.position()
+    matrix_emit(string.format("%.2f, %s, %.1f, %.1f, %.1f", current_time, "ID_14", position_14.x, position_14.y, position_14.z))
+    block_16 = machine_info.get_block_info("Wheel_506ac918")
+    position_16 = block_16.position()
+    matrix_emit(string.format("%.2f, %s, %.1f, %.1f, %.1f", current_time, "ID_16", position_16.x, position_16.y, position_16.z))
+    block_Ballast = machine_info.get_block_info("Ballast_80d49656")
+    position_Ballast = block_Ballast.position()
+    matrix_emit(string.format("%.2f, %s, %.1f", current_time, "ID_Ballast", mass_value))
+    matrix_emit(string.format("%.2f, %s, %.1f, %.1f, %.1f", current_time, "ID_Ballast", position_Ballast.x, position_Ballast.y, position_Ballast.z))
+    end
+  if frame_count &gt;= 3000 and not matrix_done then
+    matrix_done = true
+    print("MATRIX_BEGIN mce513a00657474d\n" .. table.concat(matrix_rows, "\n") .. "\nMATRIX_END mce513a00657474d")
+    for matrix_pad = 1, 22 do print(" ") end
+  end
+  end
+local function on_gui()
+  end
+return {play = play, update = update, late_update = late_update, fixed_update = fixed_update, on_gui = on_gui} 
+</StringArray>
+        <StringArray key="lua_modules_names">default</StringArray>
+        <StringArray key="lua_modules_paths">LuaRoot/main.lua</StringArray>
+        <Boolean key="lua">True</Boolean>
+        <StringArray key="requiredMods" />
+    </Data>
+    
+    <Blocks>
+        <Block id="0" guid="518b1faa-494e-471c-ad6f-c7ea727f0819">
+            <Transform>
+                <Position x="0.0" y="0.0" z="0.0" />
+                <Rotation x="-0.0" y="-0.0" z="-0.0" w="1.0" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                <Integer key="bmt-version">1</Integer>
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">StartingBlock_518b1faa</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="4e570889-b190-4580-bd65-800dbb90c5c5">
+            <Transform>
+                <Position x="0.0" y="-0.5" z="0.0" />
+                <Rotation x="0.6612404480952829" y="0.25052159548180564" z="-0.25052159548180564" w="0.6612404480952829" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_4e570889</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="8c4baded-733a-4f7d-a9cc-5bb449845392">
+            <Transform>
+                <Position x="0.33131002410786875" y="-1.0" z="0.37447786039450115" />
+                <Rotation x="-0.0" y="0.3542910379977156" z="-1.1102230246251565e-16" w="0.9351352096860115" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_8c4baded</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="008a8815-10d5-411f-a4c7-dc76f0181105">
+            <Transform>
+                <Position x="0.9939300723236058" y="-1.0" z="1.1234335811835037" />
+                <Rotation x="-0.0" y="-0.3542910379977155" z="2.220446049250313e-16" w="-0.9351352096860119" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_008a8815</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="d7fcfd42-d81f-4dfd-8c72-8c9c0c346258">
+            <Transform>
+                <Position x="1.6565501205393427" y="-1.0000000000000002" z="1.8723893019725062" />
+                <Rotation x="-0.0" y="-0.3542910379977156" z="2.220446049250313e-16" w="-0.9351352096860118" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_d7fcfd42</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="5b5429dd-232e-4d48-892d-b5af89d92f12">
+            <Transform>
+                <Position x="-0.33131002410786875" y="-1.0" z="-0.3744778603945009" />
+                <Rotation x="-0.9351352096860117" y="-0.0" z="0.3542910379977159" w="-2.076417281862168e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_5b5429dd</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="01c1a1ca-3eac-4e87-b003-b4ef3ddd4316">
+            <Transform>
+                <Position x="-0.9939300723236064" y="-1.0000000000000004" z="-1.1234335811835032" />
+                <Rotation x="-0.9351352096860118" y="-0.0" z="0.3542910379977158" w="-2.0764172818621673e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_01c1a1ca</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="5be2495a-2824-4618-88b1-fbb9d27060cb">
+            <Transform>
+                <Position x="-1.656550120539344" y="-1.0000000000000009" z="-1.8723893019725057" />
+                <Rotation x="-0.9351352096860117" y="-0.0" z="0.3542910379977158" w="-2.0764172818621673e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_5be2495a</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="67dbeca9-ca8c-45cb-b28c-370ab582f895">
+            <Transform>
+                <Position x="-1.6133822842527117" y="-1.000000000000001" z="-2.5781771864748757" />
+                <Rotation x="-0.9117620435770886" y="-1.6653345369377348e-16" z="-0.4107188526134773" w="-1.4682487405776774e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_67dbeca9</String>
+            </Data>
+        </Block>
+        <Block id="2" guid="078f7c71-8a1a-4b72-bcc1-7252f666f5a6">
+            <Transform>
+                <Position x="-0.8644265634637095" y="-1.0000000000000013" z="-3.2407972346906133" />
+                <Rotation x="-0.9117620435770885" y="-1.6653345369377348e-16" z="-0.4107188526134773" w="-1.4682487405776774e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                <Integer key="bmt-version">1</Integer>
+                <Single key="bmt-speed">1</Single>
+                <Single key="bmt-acceleration">60</Single>
+                <Boolean key="bmt-automatic">False</Boolean>
+                <Boolean key="bmt-toggle-mode">False</Boolean>
+                <Boolean key="bmt-auto-brake">True</Boolean>
+                <StringArray key="bmt-forward"><String>Alpha1</String></StringArray>
+                <StringArray key="bmt-backward" />
+                <Boolean key="bmt-opt-collider">True</Boolean>
+                <Single key="bmt-contact">0.1</Single>
+                <Boolean key="flipped">False</Boolean>
+                
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">Wheel_078f7c71</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="f2152ae9-ec84-4f51-8dd5-3e72ae15d50b">
+            <Transform>
+                <Position x="-2.362338005041714" y="-1.000000000000001" z="-1.915557138259138" />
+                <Rotation x="-0.41071885261347746" y="2.220446049250313e-16" z="0.9117620435770887" w="-1.468248740577678e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_f2152ae9</String>
+            </Data>
+        </Block>
+        <Block id="2" guid="3de0985b-e09f-4c61-a80e-82f939413465">
+            <Transform>
+                <Position x="-3.1112937258307167" y="-1.0000000000000009" z="-1.252937090043401" />
+                <Rotation x="-0.41071885261347746" y="2.220446049250313e-16" z="0.9117620435770885" w="-1.4682487405776772e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                <Integer key="bmt-version">1</Integer>
+                <Single key="bmt-speed">1</Single>
+                <Single key="bmt-acceleration">60</Single>
+                <Boolean key="bmt-automatic">False</Boolean>
+                <Boolean key="bmt-toggle-mode">False</Boolean>
+                <Boolean key="bmt-auto-brake">True</Boolean>
+                <StringArray key="bmt-forward"><String>Alpha1</String></StringArray>
+                <StringArray key="bmt-backward" />
+                <Boolean key="bmt-opt-collider">True</Boolean>
+                <Single key="bmt-contact">0.1</Single>
+                <Boolean key="flipped">True</Boolean>
+                
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">Wheel_3de0985b</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="2bbfe313-1232-4136-b2a1-093dc0edddd7">
+            <Transform>
+                <Position x="2.3623380050417127" y="-1.0000000000000004" z="1.915557138259139" />
+                <Rotation x="1.5700924586837754e-16" y="0.9117620435770883" z="-1.570092458683776e-16" w="0.4107188526134776" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_2bbfe313</String>
+            </Data>
+        </Block>
+        <Block id="2" guid="198e78f0-8754-47a0-9334-93055df264b3">
+            <Transform>
+                <Position x="3.1112937258307154" y="-1.0000000000000009" z="1.2529370900434023" />
+                <Rotation x="1.5700924586837747e-16" y="0.9117620435770886" z="-1.5700924586837752e-16" w="0.4107188526134776" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                <Integer key="bmt-version">1</Integer>
+                <Single key="bmt-speed">1</Single>
+                <Single key="bmt-acceleration">60</Single>
+                <Boolean key="bmt-automatic">False</Boolean>
+                <Boolean key="bmt-toggle-mode">False</Boolean>
+                <Boolean key="bmt-auto-brake">True</Boolean>
+                <StringArray key="bmt-forward"><String>Alpha1</String></StringArray>
+                <StringArray key="bmt-backward" />
+                <Boolean key="bmt-opt-collider">True</Boolean>
+                <Single key="bmt-contact">0.1</Single>
+                <Boolean key="flipped">False</Boolean>
+                
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">Wheel_198e78f0</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="ab0a5fce-4499-4282-bf68-a7968ea72a8f">
+            <Transform>
+                <Position x="1.61338228425271" y="-1.0" z="2.578177186474876" />
+                <Rotation x="1.5700924586837744e-16" y="0.4107188526134774" z="1.6653345369377348e-16" w="-0.9117620435770883" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_ab0a5fce</String>
+            </Data>
+        </Block>
+        <Block id="2" guid="506ac918-b498-4a19-82fe-13ee1f635774">
+            <Transform>
+                <Position x="0.8644265634637077" y="-0.9999999999999996" z="3.2407972346906133" />
+                <Rotation x="1.5700924586837742e-16" y="0.4107188526134775" z="1.6653345369377348e-16" w="-0.9117620435770886" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                <Integer key="bmt-version">1</Integer>
+                <Single key="bmt-speed">1</Single>
+                <Single key="bmt-acceleration">60</Single>
+                <Boolean key="bmt-automatic">False</Boolean>
+                <Boolean key="bmt-toggle-mode">False</Boolean>
+                <Boolean key="bmt-auto-brake">True</Boolean>
+                <StringArray key="bmt-forward"><String>Alpha1</String></StringArray>
+                <StringArray key="bmt-backward" />
+                <Boolean key="bmt-opt-collider">True</Boolean>
+                <Single key="bmt-contact">0.1</Single>
+                <Boolean key="flipped">True</Boolean>
+                
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">Wheel_506ac918</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="aac8b81d-b73b-4849-b1b7-e310eabbf9a9">
+            <Transform>
+                <Position x="0.0" y="0.5" z="0.0" />
+                <Rotation x="0.7071067811865475" y="-0.0" z="-0.0" w="-0.7071067811865476" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_aac8b81d</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="a51504da-4061-4320-8282-747185189d75">
+            <Transform>
+                <Position x="0.0" y="0.9999999999999999" z="0.5000000000000001" />
+                <Rotation x="-0.0" y="-0.0" z="-0.0" w="-1.0" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_a51504da</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="4df0d840-618f-47c8-a4c1-495a0ed1d4b2">
+            <Transform>
+                <Position x="0.0" y="0.9999999999999999" z="1.5" />
+                <Rotation x="-0.0" y="-0.0" z="-0.0" w="1.0" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_4df0d840</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="d03962f6-f1ed-431b-b96b-4fa0fa90d630">
+            <Transform>
+                <Position x="0.0" y="1.0" z="-0.4999999999999999" />
+                <Rotation x="-1.0" y="-0.0" z="-0.0" w="2.2204460492503136e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_d03962f6</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="0ec3d625-7770-42f8-85a0-0b4cb41bdccb">
+            <Transform>
+                <Position x="0.0" y="1.0000000000000004" z="-1.5" />
+                <Rotation x="-1.0" y="-0.0" z="-0.0" w="2.220446049250314e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_0ec3d625</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="bd891a1a-c18b-4681-bbf1-6e4da0f4ee07">
+            <Transform>
+                <Position x="0.5" y="1.0" z="1.1102230246251565e-16" />
+                <Rotation x="-0.5" y="0.5" z="-0.4999999999999999" w="0.5" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_bd891a1a</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="590165de-37ce-43c1-bae0-526be6df1971">
+            <Transform>
+                <Position x="1.5" y="1.0" z="1.1102230246251565e-16" />
+                <Rotation x="-0.49999999999999983" y="0.5000000000000001" z="-0.49999999999999994" w="0.5000000000000001" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_590165de</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="965284b3-0a38-4a0b-90df-4349ac174ce5">
+            <Transform>
+                <Position x="2.0" y="1.5" z="3.885780586188048e-16" />
+                <Rotation x="-0.7071067811865474" y="1.1102230246251565e-16" z="-1.177569344012831e-16" w="0.7071067811865476" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_965284b3</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="96ccbd87-bca9-4bb4-9afd-52e91c75c846">
+            <Transform>
+                <Position x="-0.5" y="1.0" z="1.1102230246251565e-16" />
+                <Rotation x="0.5" y="0.5" z="-0.4999999999999999" w="-0.5" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_96ccbd87</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="003fcfd2-106b-4d7e-85be-78b1ca77d24b">
+            <Transform>
+                <Position x="-1.5" y="1.0" z="1.1102230246251565e-16" />
+                <Rotation x="0.49999999999999983" y="0.5000000000000001" z="-0.49999999999999994" w="-0.5000000000000001" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_003fcfd2</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="efcfb0b9-296b-4e4d-b64e-8617d36e4ffa">
+            <Transform>
+                <Position x="-2.0" y="1.5" z="3.885780586188048e-16" />
+                <Rotation x="0.7071067811865474" y="1.1102230246251565e-16" z="-1.177569344012831e-16" w="-0.7071067811865476" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_efcfb0b9</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="2be333fd-747e-480a-be27-318c4425e77a">
+            <Transform>
+                <Position x="0.5" y="1.0000000000000002" z="-0.9999999999999999" />
+                <Rotation x="-0.7071067811865476" y="1.1102230246251565e-16" z="-0.7071067811865475" w="1.570092458683776e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_2be333fd</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="ccc9ad88-8120-44a5-baa0-a1c507e85dd4">
+            <Transform>
+                <Position x="1.5" y="1.0000000000000002" z="-1.0" />
+                <Rotation x="-0.7071067811865476" y="1.1102230246251565e-16" z="-0.7071067811865475" w="1.570092458683776e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_ccc9ad88</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="955fc365-06b8-4bac-8962-c86af1dfbfe9">
+            <Transform>
+                <Position x="2.0" y="1.5000000000000002" z="-0.9999999999999999" />
+                <Rotation x="0.5" y="0.4999999999999999" z="0.5000000000000001" w="-0.5000000000000002" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_955fc365</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="d20473af-e5a1-43a3-aec2-f4333bdf72cb">
+            <Transform>
+                <Position x="-0.5" y="1.0000000000000002" z="-0.9999999999999999" />
+                <Rotation x="-0.7071067811865476" y="-1.1102230246251565e-16" z="0.7071067811865475" w="1.570092458683776e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_d20473af</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="2305e36e-d8d4-47a4-9cf2-c6f7fa894ee5">
+            <Transform>
+                <Position x="-1.5" y="1.0000000000000002" z="-1.0" />
+                <Rotation x="-0.7071067811865476" y="-1.1102230246251565e-16" z="0.7071067811865475" w="1.570092458683776e-16" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_2305e36e</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="5f4563b1-ed27-4ff3-b278-545f11ddbe93">
+            <Transform>
+                <Position x="-2.0" y="1.5000000000000002" z="-0.9999999999999999" />
+                <Rotation x="-0.5" y="0.4999999999999999" z="0.5000000000000001" w="0.5000000000000002" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_5f4563b1</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="48c0c2c1-f648-4575-8386-7b1b9ebd53b4">
+            <Transform>
+                <Position x="0.5" y="0.9999999999999999" z="1.0" />
+                <Rotation x="-0.0" y="0.7071067811865475" z="-0.0" w="0.7071067811865476" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_48c0c2c1</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="c3a5221d-07c1-41ac-9902-c674fd0d9465">
+            <Transform>
+                <Position x="1.5" y="0.9999999999999999" z="1.0000000000000002" />
+                <Rotation x="-0.0" y="0.7071067811865475" z="-0.0" w="0.7071067811865476" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_c3a5221d</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="9d689397-4596-46a4-9732-f0e4d5f805ea">
+            <Transform>
+                <Position x="2.0" y="1.5" z="1.0000000000000004" />
+                <Rotation x="-0.5" y="0.5000000000000002" z="0.49999999999999994" w="0.5000000000000001" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_9d689397</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="d29b8b27-1b26-4abf-9e1b-59d7cda424e7">
+            <Transform>
+                <Position x="-0.5" y="0.9999999999999999" z="1.0" />
+                <Rotation x="-0.0" y="0.7071067811865475" z="-0.0" w="-0.7071067811865476" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_d29b8b27</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="e6fa1371-7529-43b8-abe4-86c492082820">
+            <Transform>
+                <Position x="-1.5" y="0.9999999999999999" z="1.0000000000000002" />
+                <Rotation x="-0.0" y="0.7071067811865475" z="-0.0" w="-0.7071067811865476" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_e6fa1371</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="98ccc9d0-b082-4d9e-95e4-70e84523f248">
+            <Transform>
+                <Position x="-2.0" y="1.5" z="1.0000000000000004" />
+                <Rotation x="0.5" y="0.5000000000000002" z="0.49999999999999994" w="-0.5000000000000001" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_98ccc9d0</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="8d661e40-659e-4d46-b140-6623eb7fd0a0">
+            <Transform>
+                <Position x="0.0" y="1.5000000000000007" z="-1.9999999999999998" />
+                <Rotation x="0.7071067811865475" y="-0.0" z="-0.0" w="-0.7071067811865476" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_8d661e40</String>
+            </Data>
+        </Block>
+        <Block id="15" guid="d513c29f-49bd-4543-b474-8c6a7270ad35">
+            <Transform>
+                <Position x="0.0" y="1.5" z="2.0" />
+                <Rotation x="0.7071067811865475" y="-0.0" z="-0.0" w="-0.7071067811865476" />
+                <Scale x="1.0" y="1.0" z="1.0" />
+            </Transform>
+            <Data>
+                None
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">SingleWoodenBlock_d513c29f</String>
+            </Data>
+        </Block>
+        <Block id="35" guid="80d49656-10ab-4088-bad7-2a2d64754bf7">
+            <Transform>
+                <Position x="-2.1662888285368908e-16" y="5.000000000000001" z="1.3539305178355567e-16" />
+                <Rotation x="-0.7071067811865476" y="-0.0" z="-0.0" w="0.7071067811865475" />
+                <Scale x="2.5" y="2.5" z="1.5" />
+            </Transform>
+            <Data>
+                <Single key="bmt-mass">5.0</Single>
+
+                <String key="bmt-lua_module">default</String>
+                <String key="bmt-lua_ref_key">Ballast_80d49656</String>
+            </Data>
+        </Block>
+    </Blocks>
+</Machine>

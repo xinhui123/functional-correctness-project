@@ -1,5 +1,10 @@
 # Agent-Centric Research Protocol
 
+For machine search and the BuildArena / BesiegeField experiments, start with
+[EXPERIMENT_HANDOFF.md](EXPERIMENT_HANDOFF.md) and [MODE.md](MODE.md).
+Read the current scope before scheduling any trials. Historical campaign
+plans describe completed runs, including settings that have since retired.
+
 > 本文件是协议的 **single source of truth**。`CLAUDE.md` 仅是指向本文件的引用。
 
 ---

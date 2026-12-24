@@ -8,10 +8,10 @@ import types
 import unittest
 from unittest.mock import patch, Mock
 
+sys.path.insert(0, str(Path(__file__).parents[1] / 'scripts'))
 spec = importlib.util.spec_from_file_location('matrix_physics', Path(__file__).parents[1] / 'scripts/evaluate_one_shot_matrix.py')
 physics = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(physics)
-sys.path.insert(0, str(Path(__file__).parents[1] / 'scripts'))
 import matrix_physics_console as console
 TEST_TMP = Path(__file__).parents[2] / 'outputs'
 
@@ -284,8 +284,11 @@ class ConsoleTests(unittest.TestCase):
             with tempfile.TemporaryDirectory(dir=TEST_TMP) as root,patch.object(console.time,'sleep'):
                 opened=env=='support_soft'
                 game=Game(root,opened)
-                with patch.object(console,'scene_bridge'), patch.object(console.scenes,'ensure_scene'):
+                with patch.object(console,'scene_bridge'), patch.object(console.scenes,'ensure_scene'), \
+                        patch('support_bounds.request',return_value=False) as request:
                     console.load_level(game,env,Path(root))
+                request.assert_called_once_with(game,True)
+                self.assertEqual(game.editor_level,name)
                 self.assertEqual(game.actions[0],'POS_LEVEL_OPEN' if opened else 'POS_LEVEL_EDITOR')
                 self.assertIn(name,game.actions)
                 self.assertIn('POS_LEVEL_CLOSE',game.actions)

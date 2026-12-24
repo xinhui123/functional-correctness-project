@@ -1,6 +1,6 @@
 # Fast machine search and independent reproduction
 
-**Updated 21 December 2026.** Six of our eight first Lift flights reversed sharply near the Level Editor ceiling. Keep the original scores as editor observations. Use the fresh `sky1` campaign to repeat the same inputs in Playground. The [two-benchmark audit](reports/environment_audit_20261221/README.md) covers installation, data checks and build differences.
+**Updated 22 December 2026.** The [nine-setting replay](reports/all1_20261222/README.md) is complete. The [pending experiments](reports/search_plan_20261222/README.md) separate the four remaining ceiling-affected flights, controls, tracking tests, bridge trials and BesiegeField runs from the proposed ranking comparisons. The [two-benchmark audit](reports/environment_audit_20261221/README.md) covers installation, data checks and build differences.
 
 ## Run all three BuildArena tasks together
 
@@ -39,7 +39,7 @@ If a complete raw trace exists, resume normally to score it. If the stopped game
 & .\baseline\BuildArena\.venv\Scripts\python.exe -B .\code\scripts\buildarena_suite.py retry outputs/fast/all1 008
 ```
 
-**Slot 008 in the saved all1 batch already has this retry prepared.** Use the normal run command above. The next launch uses `retries/008_2` with a new ID and the original tracking seed. The first receipt stays in `008/receipt.json` and counts as a prior unscored launch. The summary records the attempt number. Preparation refuses a scored or unlaunched slot. A trace appearing for the original launch blocks the retry for review.
+**Slot 008 in the saved all1 batch has already completed its retry.** The command above documents recovery for a missing trace. The scored attempt in `retries/008_2` used a new ID and the original tracking seed. The first receipt stays in `008/receipt.json` and counts as a prior unscored launch. Preparation refuses a scored or unlaunched slot.
 
 ## What to measure first
 
@@ -66,15 +66,15 @@ Set-Location 'C:\Users\Sheng Poh\Downloads\functional_correctness_project\resear
 $py = '.\baseline\BuildArena\.venv\Scripts\python.exe'
 $search = '.\code\scripts\machine_campaign.py'
 
-# Highest archived Hard design first, followed by the other seven paired flights.
-& $py -B $search run outputs/fast/sky1 --suite buildarena --slots lh3 --auto-scenes
+# Finish the four remaining ceiling-affected flights, then the controls and repeats.
+& $py -B $search run outputs/fast/sky1 --suite buildarena --slots lh2 lm1 lm2 lm3 --auto-scenes
 & $py -B $search run outputs/fast/sky1 --suite buildarena --auto-scenes
 
 # Separate fixed seed without a visibility requirement. Keep all outcomes and flags.
 & $py -B $search run outputs/fast/sky17 --suite buildarena --auto-scenes
 
-# Four pending bridges. The two Hard slots are archived.
-& $py -B $search run outputs/fast/r1 --suite buildarena --slots sm0 sm1 ss0 ss1 --auto-scenes
+# Two ranked bridges remain. The all1 replay already measured sm0 and ss0.
+& $py -B $search run outputs/fast/r1 --suite buildarena --slots sm1 ss1 --auto-scenes
 
 # BesiegeField Movement L1, then L2 through L4.
 & $py -B $search run outputs/fast/r1 --suite besiegefield

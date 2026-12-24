@@ -1,0 +1,7 @@
+# Independent Lift confirmations
+
+After the first 40 new test flights, both observed levels had an eligible single flight above the prior reported single-run peak. This follow-up checks repeatability outside the 192-machine comparison. The first result on each machine is excluded from its confirmation statistics.
+
+For each Lift level, take the highest unflagged passing machine present in the first two choices of both M0 and M2 in the primary test. Choose only after all eight Lift pools are complete. Resolve equal heights by first occurrence. Check the original receipts, raw telemetry, deployment order and selection before copying. Make five fresh launches per level, alternating L3 and L2. Verify the ordinary machine file, instrumented file and machine JSON are byte-identical when restoring the original telemetry identifier. Keep tracking seed and tracked block IDs fixed. Run these ten extra trials before returning to Delivery. They do not enter training, qualification, the primary results or either diagnostic.
+
+Report pass count and the min, median and max eligible height with failures scored zero. Include the largest separation observed between any pair of tracked blocks during the same flight and the final horizontal drift. Untracked blocks can still detach. This measures consistency in one local build, with the same tracked blocks. It cannot establish equivalence across operating systems, game releases or tracking seeds.

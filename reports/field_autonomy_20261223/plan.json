@@ -1,0 +1,46 @@
+{
+  "status": "proposal_only",
+  "scope": "code/configs/besiegefield_focus.json",
+  "benchmark": "BesiegeField",
+  "family_adapters": {
+    "delivery/delivery_level9": "turn",
+    "fetch/fetch_level1": "extract",
+    "fly/fly_level1": "ascent",
+    "fly/fly_level2": "ascent",
+    "cogplate/cogplate_level0": "transmission",
+    "cogplate/cogplate_level1": "transmission"
+  },
+  "candidate_seed": 731941,
+  "model_seed": 731942,
+  "assignment_seed": 731943,
+  "primary_outcome": "native_scene_win",
+  "retire_on_first_verified_win": true,
+  "operator_calls": 0,
+  "provider_calls": 0,
+  "live_source_edits": false,
+  "parallel_game_sessions": 1,
+  "max_starts_per_setting": 64,
+  "max_starts_total": 384,
+  "fresh_parents_per_group": 1,
+  "single_edit_children_per_group": 3,
+  "proposal_limit_per_group": 2048,
+  "prelaunch_retry_limit": 2,
+  "uncertain_launch": "charge_quarantine_no_relaunch",
+  "model": {
+    "bootstrap_members": 16,
+    "minimum_complete_training_groups": 4,
+    "minimum_distinct_parent_families": 2,
+    "stage_d_exploration_fraction": 0.25,
+    "stage_e_max_edits_per_generation": 8,
+    "stage_e_rounds": 2
+  },
+  "waves": [
+    {"id": "A", "role": "development", "groups_per_setting": 4},
+    {"id": "B", "role": "development", "groups_per_setting": 2},
+    {"id": "C", "role": "development", "groups_per_setting": 2},
+    {"id": "D", "role": "development", "groups_per_setting": 2},
+    {"id": "E1", "role": "qualification_1", "groups_per_setting": 2},
+    {"id": "E2", "role": "qualification_2", "groups_per_setting": 2},
+    {"id": "audit", "role": "held_out_repair", "groups_per_setting": 2}
+  ]
+}

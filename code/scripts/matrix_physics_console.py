@@ -238,6 +238,16 @@ class ForegroundGame:
         while time.monotonic() < deadline:
             self.check()
             if loaded_lua_matches(loaded,Path(record['prepared_bsg']),record['id']):
+                # Authored levels can reset this toggle after either import.
+                # Barren Expanse never uses the editor toolbar.
+                if record.get('category') == 'support' or (
+                        record.get('category') not in ('lift', 'transport')
+                        and (getattr(self, 'editor_level', None) or 'guid_order' in record)):
+                    import support_bounds
+                    was_on = support_bounds.request(self, True)
+                    record['editor_free_build'] = dict(enabled_before=was_on,
+                                                       enabled_after=True,
+                                                       level=getattr(self, 'editor_level', None))
                 print('  Verified imported candidate and embedded Lua: '+record['machine_name'],flush=True)
                 return
             time.sleep(.2)
@@ -284,13 +294,14 @@ def load_level(game, environment, run):
     """Start from stopped physics, Lua hidden, Level Editor panel closed.
 
     Use the observed local-level loader, not the main machine-loader button.
-    The supplied BLVs set normal gravity and disable bounds. No physics starts.
+    Enable Free Build on the stopped editor after every level load. No physics starts.
     """
     if environment not in ENVIRONMENTS:
         raise ValueError('Select one concrete environment to load.')
     if environment in (*scenes.SUPPORT, scenes.BARREN):
         scenes.ensure_scene(scene_bridge(game), environment)
         if environment == scenes.BARREN:
+            game.editor_level = None
             return
         scenes.asset(environment, game.config.GAME_ROOT, install=True)
     elif os.environ.get('BUILDARENA_AUTO_SCENES')=='1':
@@ -323,6 +334,10 @@ def load_level(game, environment, run):
     if game.editor_panel_open():
         game.click('POS_LEVEL_CLOSE')
     game.click('POS_EMPTY_SPACE')
+    import support_bounds
+    previous = support_bounds.request(game, True)
+    game.editor_level = name
+    print('Verified Level Editor Free Build, previously enabled:',previous,flush=True)
     game.screenshot(directory/(timestamp+'_'+name+'_loaded.png'))
     print(f'LEVEL LOADED: {name}; screenshots saved in {directory}',flush=True)
 

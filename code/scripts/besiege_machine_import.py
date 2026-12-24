@@ -40,8 +40,8 @@ def loader_visible(image):
 
 
 class ObserverVerifiedGame(game.AdaptiveGame):
-    def wait_until(self, predicate, message):
-        deadline = time.monotonic() + 30
+    def wait_until(self, predicate, message, *, timeout=30):
+        deadline = time.monotonic() + timeout
         while True:
             self.check_stop()
             self.game.check()
@@ -53,6 +53,29 @@ class ObserverVerifiedGame(game.AdaptiveGame):
 
     def dialog_open(self):
         return loader_visible(self.game.gui.screenshot())
+
+    def open_machine_loader(self):
+        """Retry only the stopped machine-folder button. Never repeat Start."""
+        window = self.game
+        if self.dialog_open():
+            return
+        for attempt in range(3):
+            self.check_stop()
+            if str(self.bridge.command('ping')['simulating']).lower() != 'false':
+                raise RuntimeError('Unexpected simulation while opening the machine loader.')
+            window.check()
+            # Unity sometimes misses the press right after the simulation stops.
+            # Recheck after settling so a delayed dialog never gets a second click.
+            time.sleep(.65 + .25 * attempt)
+            if self.dialog_open():
+                return
+            window.click('POS_OPEN_FOLDER', hold=.22)
+            try:
+                self.wait_until(self.dialog_open, 'Machine loader did not open.', timeout=6)
+                return
+            except LoaderError:
+                if attempt == 2:
+                    raise
 
     def close_loader(self):
         window = self.game
@@ -76,8 +99,7 @@ class ObserverVerifiedGame(game.AdaptiveGame):
             for paste in (True, False):
                 self.check_stop()
                 window.check()
-                if not self.dialog_open():
-                    raise LoaderError('Load dialog disappeared before filename entry.')
+                self.wait_until(self.dialog_open,'Load dialog disappeared before filename entry.',timeout=4)
                 window.click('POS_ENTER_NAME')
                 window.keys('ctrl', 'a')
                 window.keys('backspace')
@@ -158,15 +180,13 @@ class ObserverVerifiedGame(game.AdaptiveGame):
             if str(exc).startswith('Besiege did not confirm loading '):
                 raise LoaderError(str(exc)) from exc
             raise
-        if not self.dialog_open():
-            window.click('POS_OPEN_FOLDER')
-        self.wait_until(self.dialog_open, 'Machine loader did not open.')
+        self.open_machine_loader()
         self.enter_name(name)
         window.keys('end')
         window.keys('enter')  # Commit the Unity text field before clicking Load.
         time.sleep(.4)
         if self.dialog_open():
-            window.click('POS_OPEN_MACHINE')
+            window.click('POS_OPEN_MACHINE', hold=.20)
         self.wait_until(lambda: not self.dialog_open(), f'Machine loader stayed open after submitting {name}.')
         lua = data / 'Mods/LuaScripting/LuaRoot/main.lua'
         self.wait_until(lambda: game.original_console.loaded_lua_matches(lua, prepared, identifier),

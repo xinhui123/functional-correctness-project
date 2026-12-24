@@ -2,6 +2,29 @@
 
 Research design draft · 27 November 2026
 
+## Current experiment priorities
+
+Updated 24 December 2026. Use the [remaining setting IDs](reports/field_free_20261224/remaining.json) after checking newer wins. Skip BuildArena, Fly L1 and every [verified success](reports/field_free_20261224/verified/index.json). Keep Free Build enabled in the Level Editor and retain the version and placement evidence. Preserve the earlier configurations for replay. The [completed study](reports/field_free_20261224/README.md) found four new successful designs. The original updater was retained after both proposed updates failed qualification. Only Gearing L0 is open, pending a reference protocol check.
+
+### Historical discovery priorities
+
+The [A to E implementation plan](reports/field_autonomy_20261223/README.md) describes a proposed one-launch, fully local controller for the six weak levels. The [offline checker](reports/field_autonomy_20261223/check_plan.py) can already verify the historical inputs and proposed budget.
+
+Updated 23 December 2026. The user paused BuildArena and repeats of successful settings. For new experiments, start with [these six BesiegeField levels](code/configs/besiegefield_focus.json). Each has a native win condition and no observed win. Recheck newer results before scheduling and remove any level that has since won. Historical runners still have broad defaults. Pass the selected level IDs explicitly when preparing a new batch.
+
+| Priority | Setting | Native wins / discovery trials | Next question |
+|---|---|---:|---|
+| 1 | Delivery L9 | 0/47 | Can a steering or timing change get the ball around the turn and across the goal? |
+| 2 | Fetch L1 | 0/29 | Does the machine fail to engage the object, retain it, or carry it to the target? |
+| 3 | Fly L1 and L2 | 0/15 and 0/3 | Where does the flight path first miss the objective? |
+| 4 | Gearing L0 and L1 | 0/2 and 0/3 | Does rotation reach the target gear? |
+
+The [field survey](reports/overnight_20261222/field_best.csv) distinguishes native wins from score-only tasks. Leave score-only levels outside this first pass. Delivery L4 and L8 scored 1/24 and 3/24 in the [later deployment trials](reports/rsi_20261223/trials.csv). Keep them in reserve for a separate reliability study.
+
+For the next RSI comparison, let the learner choose a physical change to a new machine. Compare it against a fixed repair using the same starting layouts and number of trials. Use native wins as the outcome and record intermediate failures for diagnosis. Use the historical results for prioritization only. Keep evaluation layouts out of learning and promotion.
+
+## Original research design
+
 **Research question.** Can a construction agent learn from simulated repairs, then learn a better procedure for discovering and validating the next set of construction skills? Test the second claim by giving old and new improvers the same fresh builder, evidence and budget. Test portability by deploying the learned skills and transferring the improver itself to new 3D tasks.
 
 ## Starting point

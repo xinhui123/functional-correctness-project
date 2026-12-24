@@ -22,7 +22,7 @@ from mechanism_search import TARGETS, program, shortlist
 
 SETTINGS = [*TARGETS, *(f"movement_{i}" for i in range(1, 5))]
 DEFAULT = SETTINGS[:6]
-METRIC = {"lift": "max_height", "support": "ballast_max_weight_at_threshold",
+METRIC = {"lift": "max_height", "support": "ballast_max_weight_at_threshold","transport":"max_transport_distance",
           "movement": "score"}
 
 
@@ -98,7 +98,7 @@ def observed(receipt):
     job = receipt["job"]
     a = job["analysis"]
     task = job["category"]
-    score = a[METRIC[task]]
+    score = a["effective_propulsion_force" if task=="lift" and job.get("level")=="soft" else METRIC[task]]
     if score is None or not math.isfinite(score):
         raise ValueError("Missing or non-finite score.")
     if task == "movement":
@@ -214,7 +214,8 @@ def candidates(key, result, policy, prior):
         yield ("uniform" if policy == "uniform" else "ranked"), c["params"], c["priority"], seen
 
 
-def plan(run, settings, count, seed, policy, archive, prior=None):
+def plan(run, settings, count, seed, policy, archive, prior=None, *,
+         proposal_seed=None, exclusions=None, expanded=False, proposals=None):
     if count < 1 or not settings or len(set(settings)) != len(settings):
         raise ValueError("Use distinct settings and a positive count.")
     if prior and policy != "ranked":
@@ -223,6 +224,23 @@ def plan(run, settings, count, seed, policy, archive, prior=None):
     request = dict(settings=settings, count=count, seed=seed, policy=policy,
                    archive=native.digest(archive), prior=str(prior) if prior else None,
                    sources=native.sources())
+    if proposal_seed is not None:
+        request["proposal_seed"] = proposal_seed
+    if expanded:
+        request["expanded"] = True
+    if proposals is not None:
+        if len(settings)!=1 or prior or policy!="ranked" or not proposals:
+            raise ValueError("Expected a nonempty ordered comparison for one setting.")
+        request["proposals_sha256"] = digest(proposals)
+        if (run/"proposals.json").exists() and native.read(run/"proposals.json")!=proposals:
+            raise ValueError("Comparison list changed in "+str(run))
+        native.write(run/"proposals.json", proposals)
+    forbidden, old_poses = set(), set()
+    if exclusions is not None:
+        excluded = native.read(exclusions)
+        forbidden.update(excluded["keys"])
+        old_poses.update(excluded["geometries"])
+        request["exclusion_sha256"] = native.digest(exclusions)
     if (run/"request.json").exists():
         if native.read(run/"request.json") != request:
             raise ValueError("Different plan at this path. Use a new directory.")
@@ -236,7 +254,12 @@ def plan(run, settings, count, seed, policy, archive, prior=None):
         t, l = key.split("_")
         training = [r for r in rows if (r["task"], r["level"]) == (t, l)
                     and (t != "lift" or r.get("scene") == scenes.BARREN)]
-        result = shortlist(t, l, max(32, 2*count), uniform_seed=seed if policy == "uniform" else None)
+        draw_seed = seed if proposal_seed is None else proposal_seed
+        if proposals is not None:
+            result = dict(candidates=proposals, seconds=None, configurations=len(proposals))
+        else:
+            result = shortlist(t, l, max(32, 2*count), uniform_seed=draw_seed if policy == "uniform" else None,
+                               expanded=expanded)
         data["grids"][key] = dict(configurations=result["configurations"], seconds=result["seconds"],
                                   first=result["candidates"][0])
         seen, poses = set(), set()
@@ -244,7 +267,7 @@ def plan(run, settings, count, seed, policy, archive, prior=None):
         for arm, p, priority, old in candidates(key, result, policy, prior):
             design = program(t, l, p)
             identity = digest(design)
-            if identity in seen or identity in old:
+            if identity in seen or identity in old or identity in forbidden:
                 continue
             if t == "support" and len(design["nodes"]) > 400:
                 continue
@@ -262,8 +285,8 @@ def plan(run, settings, count, seed, policy, archive, prior=None):
                               build_features(job["machine_bsg"], t, l))
             if parts != job["parts"] or (arm == "size matched" and TARGETS[key][1] != parts):
                 raise ValueError(f"Part count mismatch for {slot}.")
-            if geom in poses:
-                item["skip"] = "repeated geometry"
+            if geom in poses or geom in old_poses:
+                item["skip"] = "archived geometry" if geom in old_poses else "repeated geometry"
                 continue
             poses.add(geom)
             item.update(geometry=geom, parts=parts, features=x.tolist(),
@@ -366,6 +389,18 @@ def retest(source, run):
 
 def verified(run):
     data = native.read(run/"plan.json")
+    archived=data["request"].get("policy")=="archived_sol_reconstruction"
+    if archived:
+        from sol_replay import verify
+        verify(run,data)
+    if "proposals_sha256" in data["request"]:
+        proposals = native.read(run/"proposals.json")
+        if digest(proposals)!=data["request"]["proposals_sha256"]:
+            raise ValueError("Changed proposal list")
+        positions = {tuple(p["params"]):i for i,p in enumerate(proposals)}
+        indices = [positions.get(tuple(e["params"]),-1) for e in data["entries"]]
+        if not indices or min(indices)<0 or indices != sorted(set(indices)):
+            raise ValueError("Missing or reordered proposal")
     if data["request"]["sources"] != native.sources():
         raise ValueError("Upstream construction or scoring sources changed.")
     for row in data["entries"]:
@@ -387,11 +422,15 @@ def verified(run):
                     job["environment"]!=scenes.BARREN or job["tracked_ids"]!=row["tracking"]["tracked"]):
                 raise ValueError("Replay no longer matches the source in "+row["slot"])
         raw = run/row["raw"]
+        if job['category']=='transport' and len(row.get('params',[]))==9:
+            from transport_study import check_aligned
+            check_aligned(job)
         if job["category"] == "movement":
             geometry = car_features(job["program"])[0]
         else:
             geometry = build_features(raw, job["category"], job["level"])[0]
-        if geometry != row["geometry"] or digest(program(job["category"], job["level"], row["params"])) != r["design_key"]:
+        if geometry != row["geometry"] or (not archived and
+                digest(program(job["category"], job["level"], row["params"])) != r["design_key"]):
             raise ValueError("Design changed in "+row["slot"])
     return data
 
@@ -443,6 +482,123 @@ def measure_movement(run, path, receipt, game):
     return receipt
 
 
+def checked_movement_input(session):
+    """Use the measured loader and foreground-checked holds for the CLI campaign."""
+    from besiege_machine_import import ObserverVerifiedGame, LoaderError
+    ui = session.ui
+    original = ui.click
+    loader = ObserverVerifiedGame(session.run)
+    loader.game, loader.bridge = ui, session.bridge
+    submitted = None
+    entered = None
+    verify_import = ui.verify_loaded_machine
+    prepare = session.prepare_candidate
+
+    def prepare_stopped(job, setting, *, already_loaded=False):
+        # Only recover inside the loader, before a capture is created or the
+        # monitor is armed. Rebuild the level inventory on every fresh import.
+        for i in range(3):
+            try:
+                return prepare(job,setting,already_loaded=already_loaded and not i)
+            except RuntimeError as exc:
+                recognized=isinstance(exc,LoaderError) or str(exc).startswith((
+                    'Besiege did not confirm loading ', 'Machine loader still open before arm',
+                    'Candidate import was not verified: game LuaRoot does not match '))
+                cap=session.run/'captures'/job['id']
+                if (i==2 or not recognized or 'capture_dir' in job or cap.exists() or
+                    (session.bridge.root/'captures'/job['id']).exists()):
+                    raise
+                session.stop_check()
+                ui.check(recover=False)
+                if str(session.bridge.command('ping')['simulating']).lower()!='false':
+                    raise
+                out=session.run/'physics_evaluation'/f"import_{job['id']}_{i}.png"
+                ui.screenshot(out)
+                print('Retrying unarmed loader only',job['id'],str(exc),flush=True)
+                time.sleep(1.)
+                if loader.dialog_open():
+                    loader.close_loader()
+                time.sleep(1.)
+
+    def enter(name):
+        nonlocal submitted, entered
+        loader.enter_name(name)
+        # Level and machine dialogs share the open-button calibration.
+        is_machine=name.startswith('ms') and len(name)==14 and all(
+            c in '0123456789abcdef' for c in name[2:])
+        submitted = name if is_machine or name.startswith('bf30_') else None
+        entered=submitted
+
+    def check_import(job):
+        # This call takes place three seconds after the expected dialog close.
+        # Some Unity redraws briefly hide the controls, then restore the dialog.
+        for attempt in range(3):
+            ui.check(recover=False)
+            if not loader.dialog_open():
+                break
+            session.stop_check()
+            if (entered!=job['machine_name'] or job['id']!=entered or
+                    str(session.bridge.command('ping')['simulating']).lower()!='false'):
+                raise RuntimeError('Expected the verified stopped machine loader')
+            saved=Path(session.m['game_root'])/'Besiege_Data'/'SavedMachines'/(entered+'.bsg')
+            if native.digest(saved)!=job['prepared_sha256']:
+                raise RuntimeError('Staged blueprint changed during import')
+            width,height=ui.gui.size()
+            ui.gui.moveTo(round(.54*width),round(.096*height))
+            time.sleep(.6)
+            ui.check(recover=False)
+            if loader.dialog_open():
+                print('Confirming stopped import',entered,attempt+1,flush=True)
+                original('POS_OPEN_MACHINE')
+                time.sleep(2.5)
+        if loader.dialog_open():
+            raise RuntimeError('Machine loader still open before arm')
+        verify_import(job)
+
+    def click(name, *, hold=None):
+        nonlocal submitted
+        if name=='POS_OPEN_MACHINE' and submitted is not None:
+            target, submitted = submitted, None
+            for attempt in range(3):
+                session.stop_check()
+                ui.check()
+                if not loader.dialog_open():
+                    return
+                if str(session.bridge.command('ping')['simulating']).lower()!='false':
+                    raise RuntimeError('Unexpected active simulation during machine import')
+                if not attempt and target.startswith('ms'):
+                    ui.keys('end')
+                    ui.keys('enter')
+                    time.sleep(.5)
+                if attempt:
+                    width,height=ui.gui.size()
+                    ui.gui.moveTo(round(.54*width),round(.096*height))
+                    time.sleep(.65)
+                    ui.check(recover=False)
+                if loader.dialog_open():
+                    # A second press without selecting the text field lets Unity
+                    # finish committing the filename before reading the click.
+                    if attempt:
+                        original(name)
+                    else:
+                        original(name,hold=.25)
+                time.sleep(.8)
+                if not loader.dialog_open():
+                    return
+                time.sleep(1.)
+            return
+        if name=='POS_ENTER_NAME':
+            loader.wait_until(loader.dialog_open,'Waiting for the stopped load dialog before entering text',timeout=5)
+        duration = (.20 if name in ("POS_START_SIMU", "POS_OPEN_MACHINE", "POS_OPEN_FOLDER")
+                    else .12)
+        original(name, hold=hold if hold is not None else duration)
+
+    ui.click = click
+    ui.text = enter
+    ui.verify_loaded_machine = check_import
+    session.prepare_candidate=prepare_stopped
+
+
 def run_trials(run, suite, slots=None):
     data = verified(run)
     selected = [row for row in data["entries"] if "skip" not in row and
@@ -481,6 +637,7 @@ def run_trials(run, suite, slots=None):
                     manifest = dict(game_root=cfg["game_root"], ui_calibration=calibration,
                                     capture_profile=windows.CAPTURE_PROFILE)
                     active = stack.enter_context(online.Game(run, manifest))
+                    checked_movement_input(active)
             return active
 
         for row in selected:
@@ -494,7 +651,10 @@ def run_trials(run, suite, slots=None):
             if suite == "buildarena":
                 task, level = row["setting"].split("_")
                 space = SimpleNamespace(task=task, level=level, limit=400)
-                proposal = SimpleNamespace(key=row["design_key"], design=program(task, level, row["params"]))
+                # A verified archive control already has a receipt and a frozen native export.
+                proposal = SimpleNamespace(key=row["design_key"])
+                if data["request"].get("policy")!="archived_sol_reconstruction":
+                    proposal.design=program(task, level, row["params"])
                 r = adapter.evaluate(run, folder, space, proposal, data["request"]["seed"], game)
             else:
                 r = measure_movement(run, path, r, game)
@@ -515,6 +675,8 @@ def main():
     make.add_argument("--settings", choices=SETTINGS, nargs="+", default=DEFAULT)
     make.add_argument("--count", type=int, default=2)
     make.add_argument("--seed", type=int, default=17)
+    make.add_argument("--proposal-seed", type=int, help="Uniform sampling seed independent of tracked blocks")
+    make.add_argument("--exclude", type=Path, help="JSON with prior design keys and geometries to omit")
     make.add_argument("--policy", choices=("mixed", "ranked", "uniform", "spin"), default="mixed")
     make.add_argument("--archive", type=Path, default=ROOT/"outputs/fast/fit1/observations.json")
     make.add_argument("--refine", type=Path, help="Use measured incumbents from this prior plan")
@@ -527,7 +689,8 @@ def main():
     args = parser.parse_args()
     run = args.directory.resolve()
     if args.mode == "plan":
-        plan(run, args.settings, args.count, args.seed, args.policy, args.archive, args.refine)
+        plan(run, args.settings, args.count, args.seed, args.policy, args.archive, args.refine,
+             proposal_seed=args.proposal_seed, exclusions=args.exclude)
         status(run)
     elif args.mode == "retest":
         retest(args.source, run)

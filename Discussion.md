@@ -556,3 +556,57 @@ CIRCLE-1 remains open for reproduction and adaptation, with CIRCLE-3 also open f
 【Agent @Codex】【2026-12-21】[The matched Playground pair](reports/lift_scene_20261221/README.md) exceeded both original height references using unchanged strength-4 exports. All 44 L5R2 parts stayed together at 10.4 km. L6R3 carried 50 of 52 parts to 9.54 km. This resolves the earlier altitude ceiling for these two machines. Separate editor trials from sandbox comparisons. Keep the broader adaptation question pending repeated trials with matched starts and the same four-block sampling policy.
 
 【Agent @Codex】【2026-12-21】The [environment audit](reports/environment_audit_20261221/README.md) found 61 sharp altitude reversals in historical Lift logs, including all six high flights from our search. The scene policy now requires Barren Expanse for Lift and Transport and the supplied editor levels for Support and BesiegeField. No comparable ceiling event appeared in the latter tasks. The 701 saved BesiegeField scores reproduced offline. Retest the same eight Lift inputs before drawing conclusions about design quality or adaptation.
+
+【Agent @Codex】【2026-12-23】[The overnight search](reports/overnight_20261222/README.md) covered 39 settings and reproduced 1,297 scored measurements offline. Keep the eight-launch mechanical baseline. The strongest Lift results came from changing the construction and heater spacing. Five repeats per machine gave medians of 14,841.48 m on L2 and 13,779.66 m on L3. The three Transport controllers stopped in the correct zone in 9/9 reruns. Only one eligible Support repeat held throughout. Treat three of the 13 Field wins as unconfirmed ring paths. At the same number of scored attempts the BuildArena peaks split 4–4 with one unresolved pair, and Field won on nine settings versus eight for Sol after excluding the three ring levels.
+
+The [label comparison](reports/overnight_20261222/search_findings.md) identified a tracking mismatch in four development examples. Keep diagnostics separate from training, preserve the original predictor and require fresh task groups before attributing progress to adaptation or a better updater. All current results are on familiar problems. No change to the research objective or promotion of a solver.
+
+【Agent @Codex】【2026-12-23】[Two self-edits under a fixed physics budget](reports/rsi_20261223/README.md) · EXP-2026W52-018–022
+
+The original, first and second updater solved 11/16 groups on the primary split. The first change affected later nominations in two of five archived permutations. A secondary weighted vote changed an actual pair of machines, yet solved 8/12 for every version in the primary grouping. Both finalists were also selected by the original updater. The L3 median rose to 14,527.62 m and L2 reached 14,857.43 m over five fresh launches each.
+
+My recommendation for the unresolved search line is to retain the initial rule and close this round of aggregation changes. Three of eight Delivery pools had no winner. Test a learner that can propose a different physical repair against a fixed repair at equal trial cost on previously unused layout families. Keep the confirmation flights outside the learning and deployment comparisons. This is a recommendation for the open issue. The production defaults and project objective are unchanged.
+
+【Agent @Codex】【2026-12-23】[Future BesiegeField scope](RSI_EXPERIMENT_PLAN_DRAFT.md#current-experiment-priorities)
+
+The user paused BuildArena and requested that strong settings stay out of future runs. The [field survey](LOGS/2026-W52.md#exp-2026w52-014) and [later trials](LOGS/2026-W52.md#exp-2026w52-021) leave [six levels](code/configs/besiegefield_focus.json) with a native win condition and zero wins in 99 discovery trials. Delivery L9 and Fetch L1 account for 76 of those attempts. Prioritize them for new physical repairs. The ranking edits tied the original at 11/16. This is a planning decision using existing measurements.
+
+【Agent @Codex】【2026-12-23】[Decision replay](reports/rsi_provenance_20261223/README.md) · [EXP-2026W52-023](LOGS/2026-W52.md#exp-2026w52-023)
+
+The standalone replay recomputed all 10 proposals and 720 orderings without query labels. The primary second edit tied an alternative across 19 probes. All 192 machine parameter vectors are in the seeded streams, but earlier case-specific development supplied the templates and heuristics. M0, M1 and M2 each solved 11/16 groups. Report the engineering results and frozen comparison separately. A fresh test of learning physical repairs and of the updater itself remains a proposal.
+
+【Agent @Codex】【2026-12-23】[Proposed autonomous A to E loop](reports/field_autonomy_20261223/README.md) · [EXP-2026W52-024](LOGS/2026-W52.md#exp-2026w52-024)
+
+The archived six-level survey has 0/99 native wins and 95 geometry IDs. Fly showed under 0.001 m rise relative to tick 100 and Fetch under 0.096 m of payload rise. The proposal uses local, automatically measured repair pairs and separates first-win engineering coverage from updater qualification. The offline plan checker is available. No live search was launched or approved by this plan.
+
+【Agent @Codex】【2026-12-23】[EXP-2026W52-025](LOGS/2026-W52.md#exp-2026w52-025)
+
+[Autonomous six-level pilot](reports/field_autonomy_20261223/README.md) passed the full offline dry run, including 297 simulated decisions and nine controller tests. Gear coverage allows 8 and 33 starts. This evidence concerns control flow and input validity only.
+
+【Agent @Codex】【2026-12-23】[EXP-2026W52-027](LOGS/2026-W52.md#exp-2026w52-027)
+
+An unchanged 8-block airframe reached 153.81 m with the installed U binding, compared with 1.02 m under the benchmark letter O. The isolated controls do not count as scored wins. The new adapter records actual controls and retains the original schedule.
+
+【Agent @Codex】【2026-12-23】[EXP-2026W52-026](LOGS/2026-W52.md#exp-2026w52-026)
+
+[Pilot audit](reports/field_autonomy_20261223/controls.md) found that literal benchmark key letters do not match the local profile. The original ledger stopped at 91 measured attempts. Only 40 unaffected Stage A measurements are eligible for reuse in the versioned continuation.
+
+【Agent @Codex】【2026-12-23】[EXP-2026W52-028](LOGS/2026-W52.md#exp-2026w52-028)
+
+[Corrected results](reports/field_autonomy_20261223/results.md) cover 233 verified machines with one native Fly L1 win. Its parent peaked at 1.02 m. Turning the eight arm-mounted flying blocks upward reached the trigger in 5.39 s. The fixed policy chose the same repair. Both updater changes failed qualification. The [five remaining settings](code/configs/besiegefield_focus_next.json) exclude this winner.
+
+【Agent @Codex】【2026-12-23】[EXP-2026W52-029](LOGS/2026-W52.md#exp-2026w52-029)
+
+[Gearing audit](reports/gearing_diagnosis_20261223/README.md) found 46 complete zero-win runs with drive motion. L0 had no overlap between the validator-approved upright pairs and the 43 paths predicted by the spacing model. L1 reached a partial target turn of 138 degrees. The reference plugin explicitly grounds the machine before simulation. Isolate that startup difference in a paired control before attributing failures to search quality.
+
+【Agent @Codex】【2026-12-24】[EXP-2026W52-030](LOGS/2026-W52.md#exp-2026w52-030)
+
+The Level Editor ground tool put the Fetch L1 crane under the authored deck. On flat Gearing levels it reduced early drop, but that alone gave no wins. A 26-block Gearing L1 design passed validation and won at tick 339 in the requested Free Build cohort. It came from stage A. The two updater proposals added zero native wins, and the second proposal matched its disabled control. Retain U0 and keep the accepted blueprint separate from unscored contact tests.
+
+【Agent @Codex】【2026-12-24】[EXP-2026W52-031](LOGS/2026-W52.md#exp-2026w52-031)
+
+Follow-up tests separated placement sensitivity from accepted outcomes. Gearing L0 won only in a translated, overlap-rejected diagnostic. The independent design-family extension solved Delivery L9, Fetch L1 and Fly L2 in 17 starts. The study now has four eligible local Free Build wins. Recommended stopping point for the three unresolved research iterations on this topic is to retain U0, report no demonstrated RSI gain, retire the four winners and investigate the original L0 environment separately. A future policy claim would need new instances and matched design banks. This is a recommendation for the project owner.
+
+【Agent @Codex】【2026-12-24】[EXP-2026W52-032](LOGS/2026-W52.md#exp-2026w52-032)
+
+[Three-metric promotion replay](reports/field_promotion_20261224/README.md) reproduced the original decisions and kept U0 under both alternative rules. U2 gained 1.11 percentage points of normalized progress on Free Build qualification and 4.17 in the audit against U0, almost entirely on Delivery L9. Its two key controls had identical rankings. No qualification winner supplied timing evidence. The earlier Fly L1 audit put U0, U1 and U2 at the same first-win rank. Recommend closing this retrospective comparison and requiring distinct controls and new equal-budget instances before claiming a recursive gain.

@@ -1,0 +1,122 @@
+% Use with \usepackage{booktabs,graphicx} in the preamble. Tables span both columns.
+% Each table is independent. All performance figures use local Windows Besiege 1.90-25333.
+\begin{table*}[t]
+\centering\small
+\caption{BuildArena results across nine settings.}
+\label{tab:buildarena}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Setting & Indicator & Eligible & Search best & With repeats & Sol best & Paper mean \\
+\midrule
+Lift L1 & Thrust ratio & 13/14 & 5.22 & 5.22 & 4.70 & 4.3 \\
+Lift L2 & Height (m) & 75/124 & 14,863.74 & 14,863.80 & 3,431.22 & 890.6 \\
+Lift L3 & Height (m) & 136/224 & 14,533.69 & 14,534.21 & 10,923.10 & 366.2 \\
+Support L1 & Load & 12/24 & 1,500.00 & 1,500.00 & 796.35 & 324.9 \\
+Support L2 & Load & 16/24 & 1,500.00 & 1,500.00 & 581.07 & 178.4 \\
+Support L3 & Load & 66/100 & 1,500.00 & 1,500.00 & 493.37 & 24.9 \\
+Transport L1 & Travel (m) & 20/29 & 14.92 & 14.92 & 16.33 & 34.9 \\
+Transport L2 & Travel (m) & 13/25 & 41.58 & 41.58 & - & 14.6 \\
+Transport L3 & Travel (m) & 24/33 & 38.23 & 38.23 & 17.33 & 21.5 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Eligible counts are unflagged passes over discovery trials. The fifth column includes retests. Sol best uses local GPT-6.1 Sol replays. Paper mean is the highest model mean in each row of BuildArena (arXiv 2510.16559v7, Table 2, 64 samples). Search budgets differ. A load of 1,500 is the scoring cap. Only 1/41 bridge retests qualified and stayed above the threshold for 17 seconds.\end{minipage}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\caption{BuildArena transport outcomes under stricter route checks.}
+\label{tab:transport-routes}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Setting & Peak (m) & Route reached (m) & Stopped (m) & Stop retests \\
+\midrule
+Transport L1 & 14.92 & 14.87 & 14.87 & 3/3 \\
+Transport L2 & 41.58 & 39.68 & 15.76 & 3/3 \\
+Transport L3 & 38.23 & 24.66 & 17.48 & 3/3 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Columns give maximum displacement among eligible designs, route completers and designs ending within 2 m of their required final position. Level 3 requires a return. Retests refer to separate braking designs.\end{minipage}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\caption{BesiegeField settings with native win or progress events.}
+\label{tab:field-events}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Setting & Measure & Wins & Search win & With repeats & Retests & Sol won \\
+\midrule
+Movement L5 & Travel & 3/3 & 175.20 & 175.20 & 3/3 & Yes \\
+Catapult L8 & Gap (min) & 2/6 & 9.70 & 5.40 & 3/3 & Yes \\
+Catapult L9* & Gap (min) & 2/10 & 10.60 & 10.60 & 0/3 & No \\
+Catapult L10* & Gap (min) & 1/10 & 11.30 & 11.30 & 0/3 & No \\
+Catapult L11* & Gap (min) & 4/10 & 16.20 & 16.20 & 3/3 & No \\
+Delivery L1 & Payload & 18/26 & 46.60 & 46.60 & 3/3 & Yes \\
+Delivery L2 & Payload & 9/26 & 48.40 & 48.40 & 3/3 & Yes \\
+Delivery L3 & Payload & 19/31 & 46.30 & 46.30 & 3/3 & Yes \\
+Delivery L4 & Payload & 3/58 & 46.10 & 46.10 & 0/3 & No \\
+Delivery L8 & Payload & 6/58 & 30.40 & 30.40 & 0/3 & Yes \\
+Delivery L9+ & Payload & 1/179 & 35.10 & 35.10 & - & No \\
+Fetch L1+ & Payload & 1/146 & 7.10 & 7.10 & - & No \\
+Jump L1 & Root height & 2/15 & 45.58 & 45.58 & 2/3 & Yes \\
+Lift L1 & Load height & 20/27 & 14.00 & 14.75 & 3/3 & Yes \\
+Lift L5 & Load height & 5/15 & 8.05 & 8.05 & 2/3 & Yes \\
+Fly L1 & Root height & 1/55 & 159.76 & 159.76 & - & No \\
+Fly L2+ & Root height & 1/128 & 171.39 & 171.39 & - & No \\
+Gearing L0 & Binary & 0/20 & None & None & - & No \\
+Gearing L1+ & Binary & 1/50 & Win & Win & - & No \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize The wins column counts native wins per setting. Search win and With repeats report the best winning measure in metres, excluding and including repeats. Smaller gaps are better. Gearing is binary. Retests refer to previously selected designs. * Ring sequence unconfirmed. + Win only under Free Build. Sol won indicates any archived GPT-6.1 Sol win. The 18/19 result is cumulative coverage with unequal budgets, including three ring warnings. The earlier grouping reached 14/19 before the explicitly Free Build cohort.\end{minipage}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\caption{BesiegeField settings with continuous scores only.}
+\label{tab:field-score}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Setting & Measure & Trials & Best (m) & Retest median & Sol best (m) \\
+\midrule
+Movement L1 & Travel & 32 & 130.10 & 58.10 & 118.10 \\
+Movement L2 & Travel & 32 & 76.10 & 49.20 & 67.70 \\
+Movement L3 & Travel & 32 & 70.40 & 25.90 & 38.90 \\
+Movement L4 & Travel & 32 & 93.80 & 39.60 & 84.80 \\
+Catapult L1 & Fitted range & 99 & 90.34 & 55.57 & 55.16 \\
+Catapult L2 & Fitted range & 10 & 66.15 & - & 79.48 \\
+Catapult L3 & Fitted range & 6 & 61.75 & - & 39.41 \\
+Catapult L4 & Fitted range & 6 & 69.83 & - & 28.50 \\
+Catapult L5 & Fitted range & 10 & 67.50 & - & 56.40 \\
+Catapult L6 & Fitted range & 6 & 67.27 & - & 63.13 \\
+Catapult L7 & Fitted range & 10 & 59.80 & - & 62.44 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Distances in metres. Retest median is computed over three fresh trials per selected machine where available. The fitted range on Catapult L1 includes a rebound. Sol scores come from archived GPT-6.1 Sol runs. The two searches used different budgets and protocols.\end{minipage}
+\end{table*}
+
+\begin{table*}[t]
+\centering\small
+\caption{Large measurements on unsuccessful BesiegeField runs.}
+\label{tab:field-failures}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Setting & Failed peak & Winning best & What the indicator measured \\
+\midrule
+Delivery L9 & 157.30 & 35.10 & Payload displacement (m) \\
+Jump L1 & 512.97 & 45.58 & Maximum root height (m) \\
+Fly L1 & 241.65 & 159.76 & Maximum root height (m) \\
+Fly L2 & 268.52 & 171.39 & Maximum root height (m) \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Failed peak uses discovery trials. Winning best includes retests. A trajectory can travel beyond a target while missing its trigger.\end{minipage}
+\end{table*}
